@@ -2,14 +2,16 @@
  * Where to go after signing in. The admin panel's address carries its place
  * in the fragment (#sosyal/dm/<id>), which never reaches the server, so the
  * page sends it as ?next= to /auth/login, which keeps it for ten minutes in a
- * cookie that only /auth/* sees. Only this site's own panel and account
- * pages, and the OAuth consent request (which carries its whole query, up to
- * 2,048 characters), are accepted: anything else would make sign-in an open
- * redirect.
+ * cookie that only /auth/* sees. Only this site's own panel, account and
+ * member pages, and the OAuth consent request (which carries its whole
+ * query, up to 2,048 characters), are accepted: anything else would make
+ * sign-in an open redirect. The member pages are here so that a link to a
+ * filtered directory (/members/?badge=open_to_mentor, from the mentorship
+ * page) survives sign-in.
  */
 export const NEXT_COOKIE = 'rsg_next';
 const BASE = 'https://next.invalid';
-const ALLOWED = /^\/(?:(?:tr\/)?(?:admin|account)(?:\/|$)|oauth\/authorize$)/;
+const ALLOWED = /^\/(?:(?:tr\/)?(?:admin|account|members)(?:\/|$)|oauth\/authorize$)/;
 const AUTHORIZE_LIMIT = 2048;
 /** What the cookie may hold once the value is percent-encoded again: a browser drops a cookie over 4,096 bytes, name and attributes included. */
 const COOKIE_LIMIT = 3800;
