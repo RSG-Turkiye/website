@@ -114,9 +114,8 @@ test('the homepage event card is rendered, not left to a script that may never r
   // every visitor read "New events coming soon!" -- a month before the 13th
   // symposium, which /events was listing at the same time.
   //
-  // It is now rendered at build time from the same list /events uses. The
-  // script still runs and still wins when a key exists; it just no longer
-  // decides what the page says when it does not.
+  // It is now rendered at build time from the same list /events uses, and
+  // the script is gone (#123): while it ran, it still replaced this card.
   const DIST = new URL('../dist/', import.meta.url).pathname;
   for (const page of ['index.html', 'tr/index.html']) {
     const file = join(DIST, page);
@@ -136,5 +135,14 @@ test('the homepage event card is rendered, not left to a script that may never r
         `${page} does not name the next event (${upcoming.title[lang]})`,
       );
     }
+  }
+});
+
+test('no script replaces the homepage event card in the browser', () => {
+  // With no calendar key in production the script wiped the build-time card
+  // on every visit (#123). The card is the build's to fill, nobody else's.
+  for (const page of ['pages/index.astro', 'pages/tr/index.astro']) {
+    const src = readFileSync(join(SRC, page), 'utf8');
+    assert.doesNotMatch(src, /googleapis\.com\/calendar|getElementById\('calendarCard'\)/, `${page} still rewrites the event card`);
   }
 });
