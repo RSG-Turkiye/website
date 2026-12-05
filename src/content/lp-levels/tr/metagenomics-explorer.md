@@ -33,5 +33,5 @@ sections:
         title: "QIIME2, Moving Pictures Tutorial"
         description: "QIIME2'nin tanıtım eğitimi, gerçek bir çalışmadan zaman serisi verisi kullanıyor. Test verileriyle uçtan uca takip edin, kendi örneklerinize uygulamadan önce tam 16S iş akışını göreceksiniz."
         tag: "Tutorial"
-        url: "https://docs.qiime2.org/2024.10/tutorials/moving-pictures/"
+        url: "https://amplicon-docs.qiime2.org/en/latest/tutorials/moving-pictures.html"
 ---

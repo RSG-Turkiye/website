@@ -33,5 +33,5 @@ sections:
         title: "QIIME2, Moving Pictures Tutorial"
         description: "QIIME2's introductory tutorial uses time-series data from a real study. Follow it end-to-end using their test data, you'll see the full 16S workflow before applying it to your own samples."
         tag: "Tutorial"
-        url: "https://docs.qiime2.org/2024.10/tutorials/moving-pictures/"
+        url: "https://amplicon-docs.qiime2.org/en/latest/tutorials/moving-pictures.html"
 ---
