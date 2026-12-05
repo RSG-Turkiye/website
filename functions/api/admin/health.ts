@@ -41,11 +41,12 @@ export const onRequestGet: PagesFunction<Env & AnalyticsEnv> = async ({ request,
 
   try {
     const now = Math.floor(Date.now() / 1000);
-    const [connections, lastRun] = await Promise.all([
+    const [connections, lastRun, nightly] = await Promise.all([
       listConnections(env.DB),
       lastRuns(env.DB),
+      lastNightly(env.DB),
     ]);
-    const issues = healthIssues({ connections: connections.map((c) => withLiveExpiry(c, env)!), legacyGmail: Boolean(env.GMAIL_REFRESH_TOKEN), lastRunAt: lastRun.mail, lastSocialRunAt: lastRun.social, now })
+    const issues = healthIssues({ connections: connections.map((c) => withLiveExpiry(c, env)!), legacyGmail: Boolean(env.GMAIL_REFRESH_TOKEN), lastRunAt: lastRun.mail, lastSocialRunAt: lastRun.social, nightly, now })
       .map((i) => (i.kind === 'connection' && !canFix ? { ...i, lastError: null } : i));
     return jsonResponse({ issues, canFix, usage });
   } catch (err) {
@@ -66,6 +67,18 @@ async function lastRuns(db: D1Database): Promise<{ mail: number | null; social: 
   } catch {
     const r = await db.prepare('SELECT MAX(started_at) AS t FROM dispatch_runs').first<{ t: number | null }>();
     return { mail: r?.t ?? null, social: undefined };
+  }
+}
+
+/** The nightly Worker's latest report (functions/api/admin/nightly-report.ts); one lookup in idx_dispatch_runs_kind_started. */
+async function lastNightly(db: D1Database): Promise<{ at: number; failed: string[] } | null> {
+  try {
+    const r = await db.prepare(
+      `SELECT started_at, error FROM dispatch_runs WHERE kind = 'nightly' ORDER BY started_at DESC LIMIT 1`,
+    ).first<{ started_at: number; error: string | null }>();
+    return r ? { at: r.started_at, failed: r.error ? r.error.split(', ') : [] } : null;
+  } catch {
+    return null;
   }
 }
 

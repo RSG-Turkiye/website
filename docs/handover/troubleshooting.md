@@ -243,6 +243,26 @@ the address in the CSV and re-upload.
 
 **Who acts**: a symposium organiser in the panel.
 
+## The nightly jobs failed or stopped
+
+**Symptom**: the banner says last night's maintenance failed, naming jobs, or
+that it has not reported for a day and a half.
+
+**Likely causes**: an expired or revoked secret, most often the GitHub token
+the archive uses; a deploy hook deleted in the Pages settings; or the Worker
+`rsg-symposium-cron` no longer deployed.
+
+**Look at**: Cloudflare, Workers & Pages, `rsg-symposium-cron`, Logs: each job
+logs its status and the first lines of its answer. The job names in the
+banner match the labels in `workers/symposium-cron/src/index.ts`.
+
+**Fix**: renew the secret or hook the log points at, then wait for the next
+night, or trigger the Worker once from its page in the dashboard. A
+stopped report with no failures usually means the Worker needs
+`npx wrangler deploy` from `workers/symposium-cron/`.
+
+**Who acts**: an admin with access to the Cloudflare account.
+
 ## Someone lost access
 
 **Symptom**: a person who could use a pane yesterday cannot today.
