@@ -1,7 +1,7 @@
 ---
 title: Cancer Biomarkers Using Integrative Single Cell and Bulk Sequencing
 pubDate: 2018-10-14
-description: "Title: Cancer Biomarkers Using Integrative Single Cell and Bulk Sequencing Presenter: Akdeş Sevim Harmancı Date: October 23, 2018 Language: English Abstract: Cancer is a disease of genomic and epigenomic alterations. Single nucleotide changes, copy number variations (CNV), chromosomal rearrangements and modification in DNA methylation together drive the formation of a tumor. The integrative ‘omic’ approaches"
+description: "A webinar by Akdeş Sevim Harmancı, 23 October 2018: finding cancer biomarkers by integrating single-cell and bulk sequencing data."
 author: RSG Turkiye
 category: general
 tags: []
