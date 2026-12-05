@@ -23,9 +23,13 @@ function world() {
   const env = { ...(s.env as object), TOKEN_ENC_KEY: KEY, MAIL_SYNC_SECRET: 'tick' } as never;
   return { ...s, env };
 }
+// Valid both at T0 and at the real clock: some tests tick with Date.now().
+// It was T0 + 50 days, which ran out on 2026-12-04 and made the token look
+// expired to every test that used the real clock.
+const LIVE_UNTIL = Math.max(T0, Math.floor(Date.now() / 1000)) + 50 * 86400;
 async function connect(env: unknown, scopes = 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_messages') {
   await (await connectionUpsert(env as never, 'instagram', {
-    accountId: IG, accountName: 'rsg_test', accessToken: 'tok', refreshToken: null, scopes, expiresAt: T0 + 50 * 86400, refreshExpiresAt: null,
+    accountId: IG, accountName: 'rsg_test', accessToken: 'tok', refreshToken: null, scopes, expiresAt: LIVE_UNTIL, refreshExpiresAt: null,
   }, 'admin', T0 - 86400)).run();
 }
 const threads = (db: import('node:sqlite').DatabaseSync) => db.prepare(`SELECT * FROM social_dm_threads ORDER BY conversation_id`).all() as Record<string, unknown>[];
