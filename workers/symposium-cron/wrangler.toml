@@ -51,3 +51,10 @@ GUIDE_IMPORT_URL = "https://rsg-turkiye.iscbsc.org/api/admin/guide/import"
 GUIDE_TOPICS_URL = "https://rsg-turkiye.iscbsc.org/api/admin/guide/refresh-topics"
 GUIDE_WATCH_URL = "https://rsg-turkiye.iscbsc.org/api/admin/guide/watch"
 GUIDE_BACKUP_URL = "https://rsg-turkiye.iscbsc.org/api/admin/guide/backup"
+NIGHTLY_REPORT_URL = "https://rsg-turkiye.iscbsc.org/api/admin/nightly-report"
+
+# Keeps this Worker's console output and failed invocations for a few days in
+# Cloudflare (Workers & Pages > this Worker > Logs). Without it a failure
+# showed only in a live `wrangler tail` that nobody was running (#115).
+[observability]
+enabled = true

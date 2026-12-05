@@ -13,11 +13,19 @@ export interface HealthDeps {
 
 type Issue =
   | { kind: 'connection'; platform: string; status: 'expiring' | 'broken'; expiresAt: number | null; lastError: string | null }
-  | { kind: 'scheduler'; lastRunAt: number | null };
+  | { kind: 'scheduler'; lastRunAt: number | null }
+  | { kind: 'nightly'; lastRunAt: number; failed: string[] };
 
 const RUNBOOK = 'https://github.com/RSG-Turkiye/website#connections-and-the-status-banner';
+const NIGHTLY_RUNBOOK = 'https://github.com/RSG-Turkiye/website/blob/main/docs/handover/troubleshooting.md#the-nightly-jobs-failed-or-stopped';
 
 function message(i: Issue, d: HealthDeps): string {
+  if (i.kind === 'nightly') {
+    const time = formatDateTime(i.lastRunAt, d.lang);
+    return i.failed.length
+      ? d.tf('admin.health.nightly.failed', { jobs: i.failed.join(', '), time })
+      : d.tf('admin.health.nightly.stale', { time });
+  }
   if (i.kind === 'scheduler') {
     return i.lastRunAt ? d.tf('admin.health.scheduler', { time: formatDateTime(i.lastRunAt, d.lang) }) : d.t('admin.health.schedulerNever');
   }
@@ -30,6 +38,9 @@ function message(i: Issue, d: HealthDeps): string {
 }
 
 function action(i: Issue, canFix: boolean, d: HealthDeps): string {
+  if (i.kind === 'nightly') {
+    return `<a href="${NIGHTLY_RUNBOOK}" target="_blank" rel="noopener" class="shrink-0 text-xs font-medium underline">${escapeHtml(d.t('admin.health.howTo'))}</a>`;
+  }
   if (i.kind === 'scheduler') {
     return `<a href="${RUNBOOK}" target="_blank" rel="noopener" class="shrink-0 text-xs font-medium underline">${escapeHtml(d.t('admin.health.howTo'))}</a>`;
   }
