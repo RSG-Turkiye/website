@@ -1,7 +1,7 @@
 ---
 title: Computational Analysis and Integration of Large-Scale Biological Data with Deep Learning Approaches
 pubDate: 2018-08-06
-description: "Title: Computational Analysis and Integration of Large-Scale Biological Data with Deep Learning Approaches Presenter: Dr. Tunca Doğan from EMBI – EBI & METU Date: August 2, 2018 Language: English Abstract: Machine learning and data mining techniques are frequently employed to make sense of large-scale and noisy biological/biomedical data accumulated in public servers. A key subject"
+description: "A webinar by Dr. Tunca Doğan (EMBL-EBI and METU), 2 August 2018: analysing and integrating large-scale biological data with deep learning."
 author: RSG Turkiye
 category: general
 tags: []

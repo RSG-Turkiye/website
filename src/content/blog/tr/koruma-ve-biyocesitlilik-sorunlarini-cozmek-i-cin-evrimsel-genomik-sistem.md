@@ -1,7 +1,7 @@
 ---
 title: Koruma ve Biyoçeşitlilik Sorunlarını Çözmek İçin Evrimsel Genomik Sistem
 pubDate: 2018-04-01
-description: "Başlık: Koruma ve biyolojik çeşitlilikteki sorunların üstesinden gelmek için evrimsel bir genomik sistem Sunucu: Yrd. Doç. İsmail K. Sağlam, Hacettepe University Tarih: 16 Nisan, 2018 Dil: İngilizce Özet: Günümüzde koruma biyolojisi alanı bilimsel çabaların ön saflarına çıkmıştır; yalnızca koruma biliminin koruma uygulamalarına başarılı bir şekilde aktarılmasıyla ekosistemlerimizin sürdürülebilirliğine ve refahına yönelik tehditlerle mücadele etmeyi umabiliriz. Biyoloji"
+description: "İsmail K. Sağlam'ın (Hacettepe Üniversitesi) 16 Nisan 2018 webinarı: koruma ve biyoçeşitlilik sorunlarına evrimsel genomik ile yaklaşmak."
 author: RSG Turkiye
 category: general
 tags: []

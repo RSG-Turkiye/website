@@ -1,7 +1,7 @@
 ---
 title: Biyomoleküler Komplekslerin Bütünleştirici Modellemesi
 pubDate: 2018-01-01
-description: "Başlık: Biyomoleküler Komplekslerin Bütünleştirici Modellemesi Sunucu: Doç. Dr. Ezgi Karaca, Dokuz Eylül Üniversitesi Tarih: 31 Ocak, 2018 Dil: İngilizce Özet: Yaşam, biyomoleküllerin orkestrasyonlu iletişimi yoluyla nanometre ölçeğinde işletilmektedir. Bu nano dünyayı inceleyerek, biyolojik makromoleküllerin nasıl işlediğine, hastalıklarla bağlantılı yollarla nasıl ilişkili olduklarına ve bunları hedefleyen ilaçların nasıl tasarlanacağına dair temel bir anlayış edinebiliriz. Bu anlayış, biyomoleküllerin"
+description: "Doç. Dr. Ezgi Karaca'nın (Dokuz Eylül Üniversitesi) 31 Ocak 2018 webinarı: biyomoleküler komplekslerin bütünleştirici modellemesi."
 author: RSG Turkiye
 category: general
 tags: []

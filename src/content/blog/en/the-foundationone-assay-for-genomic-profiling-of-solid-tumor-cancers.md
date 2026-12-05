@@ -1,7 +1,7 @@
 ---
 title: The FoundationOne® Assay for Genomic Profiling of Solid Tumor Cancers
 pubDate: 2018-09-30
-description: "Title: The FoundationOne® Assay for Genomic Profiling of Solid Tumor Cancers Presenter: Dr. Abdullah Karaman from  University Hospital Zurich Date: October 5, 2018 Language: English Abstract: Comprehensive genomic tumor profiling is the basis of precision medicine in the modern era of cancer diagnosis and treatment. The possibility to profile cancer genomes and identify driver mutations in"
+description: "A webinar by Dr. Abdullah Karaman (University Hospital Zurich), 5 October 2018: the FoundationOne® assay for genomic profiling of solid tumours."
 author: RSG Turkiye
 category: general
 tags: []
