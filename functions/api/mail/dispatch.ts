@@ -663,16 +663,12 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       // contradicting the log sendAndLog already wrote. So: nothing to retry,
       // nothing to re-log, just count it and move on.
       //
-      // When the row is still queued it waits for the next tick, unless the
-      // retry window has elapsed, in which case it gives up and the failure is
-      // recorded for real.
+      // When the row is still queued it waits for the next tick. Giving up is
+      // decided only at the top of the iteration: a second check here, with
+      // the same first_tried_at and the same clock, could never be true (#108,
+      // M3), so the next tick's check is the one that retires it.
       const message = err instanceof Error ? err.message : String(err);
       if (dequeued) {
-        failed++;
-      } else if (shouldGiveUp(row.first_tried_at, now)) {
-        await logFailure(env, input, 'Unexpected error, giving up after retry window: ' + message);
-        await env.DB.prepare('DELETE FROM scheduled_emails WHERE id = ?').bind(row.id).run();
-        await auditOutcome(env, row, 'mail.scheduled.dropped', { reason: 'retry window elapsed' }, now);
         failed++;
       } else {
         // Only the reason. The attempt was counted before the work began, and
