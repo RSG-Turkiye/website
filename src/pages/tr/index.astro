@@ -111,13 +111,10 @@ const latestWebinar = [...webinars].sort((a, b) => b.data.date.getTime() - a.dat
         <div id="eventCard" class="bg-navy-light border border-[#C4CEEA] rounded-lg p-6 hover:border-navy-mid transition-colors flex flex-col">
           <span class="inline-block text-xs font-medium px-2.5 py-1 rounded bg-red-tint text-red mb-4 self-start">{tx('event_badge')}</span>
           <!--
-            Rendered at build time from src/content/events/. The Google
-            Calendar script below replaces it when a key is configured and the
-            calendar has something; until then this is what a visitor sees.
-            It used to be a skeleton that the script turned into "New events
-            coming soon!" whenever PUBLIC_GOOGLE_CALENDAR_API_KEY was unset --
-            which it is in production, so that is what everyone got, a month
-            before the 13th symposium.
+            Rendered at build time from src/content/events/, and nothing replaces
+            it in the browser. A Google Calendar script used to: with no API key in
+            production it replaced the card with "New events coming soon!" on
+            every visit (#123).
           -->
           <div id="calendarCard" class="flex-1 flex flex-col">
             {nextEvent ? (
@@ -179,61 +176,6 @@ const latestWebinar = [...webinars].sort((a, b) => b.data.date.getTime() - a.dat
 </BaseLayout>
 
 <script>
-  const CALENDAR_ID = 'itclr7bftj9s33vus9ct47d4v0@group.calendar.google.com';
-  const API_KEY = import.meta.env.PUBLIC_GOOGLE_CALENDAR_API_KEY;
-  const card = document.getElementById('calendarCard')!;
-
-  const SOCIALS = [
-    { label: 'Twitter', url: 'https://twitter.com/rsgturkey' },
-    { label: 'Instagram', url: 'https://instagram.com/rsgturkey' },
-    { label: 'LinkedIn', url: 'https://linkedin.com/company/rsgturkey' },
-  ];
-
-  function emptyState() {
-    const links = SOCIALS.map(s =>
-      `<a href="${s.url}" target="_blank" rel="noopener noreferrer"
-        class="text-xs text-navy-mid hover:text-navy transition-colors no-underline">${s.label}</a>`
-    ).join('<span class="text-gray-500">·</span>');
-    card.innerHTML = `
-      <p class="text-sm font-semibold text-navy mb-1">Yakında yeni etkinlikler planlanıyor!</p>
-      <p class="text-xs text-gray-500 mb-4">Haberdar olmak için bizi takip edin</p>
-      <div class="flex items-center gap-2 flex-wrap">${links}</div>`;
-  }
-
-  async function loadCalendar() {
-    if (!API_KEY) { emptyState(); return; }
-
-    const now = new Date().toISOString();
-    const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(CALENDAR_ID)}/events?key=${API_KEY}&orderBy=startTime&singleEvents=true&timeMin=${now}&maxResults=2`;
-
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error();
-      const data: any = await res.json();
-      const items: any[] = data.items || [];
-
-      if (items.length === 0) { emptyState(); return; }
-
-      const html = items.map(ev => {
-        const start = ev.start?.dateTime || ev.start?.date || '';
-        const dateStr = start
-          ? new Date(start).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
-          : '';
-        return `
-          <div class="mb-3 last:mb-0">
-            <p class="text-sm font-semibold text-navy leading-snug">${ev.summary || ''}</p>
-            ${dateStr ? `<p class="text-xs text-gray-500 mt-0.5">${dateStr}</p>` : ''}
-          </div>`;
-      }).join('');
-
-      card.innerHTML = `${html}<a href="/tr/events/" class="text-sm font-medium text-navy-mid hover:text-navy transition-colors mt-2 inline-block">Tüm etkinlikler →</a>`;
-    } catch {
-      emptyState();
-    }
-  }
-
-  loadCalendar();
-
   type ApiAnnouncement = {
     id: string;
     title: string;
