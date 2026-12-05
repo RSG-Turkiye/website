@@ -27,6 +27,10 @@ function harness(options: {
   failResolveWith?: 'kill';
   /** Makes the post-send DELETE throw, which is what reaches the catch. */
   failDelete?: boolean;
+  /** What every sent_emails count answers: high enough and the quota is full. */
+  sentCount?: number;
+  /** What the sender's role lookup answers. */
+  sender?: { is_sender: number; is_admin: number };
 }) {
   const log: Recorded[] = [];
   const rows = options.rows ?? [];
@@ -37,9 +41,18 @@ function harness(options: {
         bind(...values: unknown[]) {
           const record = () => log.push({ sql: sql.replace(/\s+/g, ' ').trim(), values });
           return {
+            __sql: sql.replace(/\s+/g, ' ').trim(),
+            __values: values,
             async all<T>() {
               record();
-              if (/FROM scheduled_emails/.test(sql)) return { results: rows as T[] };
+              if (/FROM scheduled_emails/.test(sql)) {
+                // The dispatcher reads ordinary and campaign rows as two windows.
+                const campaign = /campaign_id IS NOT NULL/.test(sql);
+                const plain = /campaign_id IS NULL/.test(sql);
+                return {
+                  results: rows.filter((r) => (campaign ? !!r.campaign_id : plain ? !r.campaign_id : true)) as T[],
+                };
+              }
               if (/FROM mail_attachments/.test(sql)) {
                 return {
                   results: [
@@ -57,8 +70,8 @@ function harness(options: {
             },
             async first<T>() {
               record();
-              if (/is_sender/.test(sql)) return { is_sender: 1 } as T;
-              if (/COUNT\(\*\)/.test(sql)) return { n: 0 } as T;
+              if (/is_sender/.test(sql)) return (options.sender ?? { is_sender: 1, is_admin: 0 }) as T;
+              if (/COUNT\(\*\)/.test(sql)) return { n: options.sentCount ?? 0 } as T;
               return null;
             },
             async run() {
@@ -75,10 +88,16 @@ function harness(options: {
           };
         },
       };
-      return stmt;
+      // Unbound use, as the audit helper reads the chain head.
+      return Object.assign(stmt, {
+        first: <T>() => stmt.bind().first<T>(),
+        all: <T>() => stmt.bind().all<T>(),
+        run: () => stmt.bind().run(),
+      });
     },
-    async batch(statements: unknown[]) {
+    async batch(statements: { __sql?: string; __values?: unknown[] }[]) {
       log.push({ sql: 'BATCH', values: [statements.length] });
+      for (const st of statements) if (st.__sql) log.push({ sql: st.__sql, values: st.__values ?? [] });
       return [];
     },
   };
@@ -123,6 +142,7 @@ const queueRow = (over: Record<string, unknown> = {}) => ({
   body: 'Body',
   attachment_ids: JSON.stringify(['att-1']),
   first_tried_at: null,
+  last_error: null,
   claimed_at: null,
   ...over,
 });
@@ -299,4 +319,136 @@ test('a handled error records the reason without counting a second attempt', asy
   const reason = h.log.find((l) => /SET last_error/.test(l.sql));
   assert.ok(reason, 'and the reason is still recorded');
   assert.ok(!/attempts/.test(reason.sql), 'the reason update touches no counter');
+});
+
+// --- a full quota is a wait, not a failure ---------------------------------
+
+test('a full quota holds the row without starting its clock', async () => {
+  // The quotas are rolling 24-hour counts and the retry window is six hours.
+  // When the quota was checked after the stamp, a held row's clock ran on,
+  // and the row was deleted unsent once six hours had passed.
+  const h = harness({ rows: [queueRow()], sentCount: 10_000 });
+  await tick(h.env);
+  const order = h.order();
+  assert.equal(indexOf(order, /attempts = attempts \+ 1/), -1, 'no attempt is recorded');
+  assert.equal(indexOf(order, /^R2 head$/), -1, 'the attachment is not read');
+  assert.equal(indexOf(order, /DELETE FROM scheduled_emails/), -1, 'the row stays queued');
+  const reason = h.log.find((l) => /SET last_error = \?/.test(l.sql));
+  assert.ok(reason, 'the reason is recorded for the panel');
+  assert.match(String(reason.values[0]), /^rate_limit_/);
+});
+
+test('the quota is checked before the attempt is stamped', async () => {
+  const h = harness({ rows: [queueRow()] });
+  await tick(h.env);
+  const order = h.order();
+  const quota = indexOf(order, /COUNT\(\*\) AS n FROM sent_emails/);
+  const stamp = indexOf(order, /attempts = attempts \+ 1/);
+  assert.ok(quota !== -1 && stamp !== -1 && quota < stamp, `quota (${quota}) before stamp (${stamp})`);
+});
+
+test('a row that waited on the quota sends once the quota frees', async () => {
+  // Held all day: no clock was started, so nothing retires it when the room comes.
+  const h = harness({ rows: [queueRow({ last_error: 'rate_limit_day' })] });
+  const body = await (await tick(h.env)).json<{ sent: number }>();
+  assert.equal(body.sent, 1);
+});
+
+test('starting an attempt clears the reason left by an earlier tick', async () => {
+  // Otherwise a row held by the quota and later killed mid-send would be
+  // retired under "rate_limit_day", which is not what happened to it.
+  const h = harness({ rows: [queueRow({ last_error: 'rate_limit_day' })] });
+  await tick(h.env);
+  const stamp = h.log.find((l) => /attempts = attempts \+ 1/.test(l.sql));
+  assert.ok(stamp);
+  assert.match(stamp.sql, /last_error = NULL/);
+});
+
+test('a row given up on is logged with its last real error', async () => {
+  const sevenHoursAgo = Date.parse('2026-09-08T02:00:00Z') / 1000;
+  const h = harness({ rows: [queueRow({ first_tried_at: sevenHoursAgo, last_error: 'gmail_503' })] });
+  await tick(h.env);
+  const logged = h.log.filter((l) => /INSERT INTO sent_emails/.test(l.sql)).flatMap((l) => l.values.map(String));
+  assert.ok(logged.some((v) => v.includes('last error: gmail_503')), `logged: ${logged.join(' | ')}`);
+  assert.notEqual(indexOf(h.order(), /DELETE FROM scheduled_emails/), -1, 'and the row leaves the queue');
+});
+
+test('with no recorded error, a given-up row is the one that kept killing the tick', async () => {
+  const sevenHoursAgo = Date.parse('2026-09-08T02:00:00Z') / 1000;
+  const h = harness({ rows: [queueRow({ first_tried_at: sevenHoursAgo })] });
+  await tick(h.env);
+  const logged = h.log.filter((l) => /INSERT INTO sent_emails/.test(l.sql)).flatMap((l) => l.values.map(String));
+  assert.ok(logged.some((v) => /Killed the dispatcher/.test(v)), `logged: ${logged.join(' | ')}`);
+});
+
+// --- bulk personal mail (src/lib/mail-campaign.ts) ---------------------------
+
+const campaignRow = (over: Record<string, unknown> = {}) =>
+  queueRow({ attachment_ids: '[]', campaign_id: 'camp-1', ...over });
+
+test('a campaign row is held by the campaign quota, not the sender\'s own', async () => {
+  const h = harness({ rows: [campaignRow()] });
+  await tick(h.env);
+  const counts = h.order().filter((s) => /COUNT\(\*\) AS n FROM sent_emails/.test(s));
+  assert.ok(counts.some((s) => /campaign_id IS NOT NULL/.test(s)), 'campaign window counted');
+  assert.ok(!counts.some((s) => /sender_user_id = \?/.test(s)), 'personal window not counted');
+});
+
+test('a campaign row that sends is logged under its campaign', async () => {
+  const h = harness({ rows: [campaignRow()] });
+  await tick(h.env);
+  const insert = h.log.find((l) => /INSERT INTO sent_emails/.test(l.sql));
+  assert.ok(insert, 'sent_emails row written');
+  assert.equal(insert.values[insert.values.length - 1], 'camp-1');
+});
+
+test('an ordinary row is logged with no campaign', async () => {
+  const h = harness({ rows: [queueRow({ attachment_ids: '[]', campaign_id: null })] });
+  await tick(h.env);
+  const insert = h.log.find((l) => /INSERT INTO sent_emails/.test(l.sql));
+  assert.ok(insert);
+  assert.equal(insert.values[insert.values.length - 1], null);
+});
+
+test('an admin who is not a sender may send a campaign, but not ordinary queued mail', async () => {
+  const admin = { is_sender: 0, is_admin: 1 };
+  const camp = harness({ rows: [campaignRow()], sender: admin });
+  await tick(camp.env);
+  assert.ok(camp.order().some((s) => /SET claimed_at/.test(s)), 'campaign row claimed and sent');
+
+  const plain = harness({ rows: [queueRow({ attachment_ids: '[]', campaign_id: null })], sender: admin });
+  await tick(plain.env);
+  assert.ok(!plain.order().some((s) => /SET claimed_at/.test(s)), 'ordinary row not sent');
+});
+
+test('a campaign row whose sender lost both roles is dropped', async () => {
+  const h = harness({ rows: [campaignRow()], sender: { is_sender: 0, is_admin: 0 } });
+  await tick(h.env);
+  assert.ok(!h.order().some((s) => /SET claimed_at/.test(s)));
+  assert.ok(h.order().some((s) => /DELETE FROM scheduled_emails/.test(s)));
+});
+
+test('a campaign row\'s audit row names the campaign, not the person', async () => {
+  const h = harness({ rows: [campaignRow({ subject: 'Sayın Prof. Dr. Ayşe Yılmaz' })] });
+  await tick(h.env);
+  const audit = h.log.filter((l) => /INSERT INTO audit_log/.test(l.sql));
+  assert.ok(audit.length > 0, 'audit row written');
+  for (const a of audit) assert.doesNotMatch(JSON.stringify(a.values), /Ayşe/);
+  assert.ok(audit.some((a) => JSON.stringify(a.values).includes('camp-1')));
+});
+
+test('once the campaign quota holds one row, the tick holds the rest without counting again', async () => {
+  const h = harness({ rows: [campaignRow({ id: 'r1' }), campaignRow({ id: 'r2', sender_user_id: 'user-2' })], sentCount: 1000 });
+  await tick(h.env);
+  const counts = h.order().filter((s) => /COUNT\(\*\) AS n FROM sent_emails/.test(s));
+  assert.equal(counts.length, 1, counts.join('\n'));
+  assert.equal(h.order().filter((s) => /SET last_error/.test(s)).length, 1);
+});
+
+test('ordinary mail is read in its own window, so a mail-out cannot hide it', async () => {
+  const h = harness({ rows: [campaignRow({ id: 'c1' }), queueRow({ id: 'p1', attachment_ids: '[]', campaign_id: null, sender_user_id: 'user-9' })] });
+  await tick(h.env);
+  const windows = h.order().filter((s) => /FROM scheduled_emails WHERE campaign_id/.test(s));
+  assert.equal(windows.length, 2);
+  assert.ok(h.log.some((l) => /SET claimed_at/.test(l.sql) && l.values.includes('p1')), 'ordinary row sent');
 });

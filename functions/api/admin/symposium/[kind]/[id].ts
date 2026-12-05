@@ -6,6 +6,7 @@
 // `kind` is untrusted (it's a URL segment): an unknown value is a 404, not a
 // 500 from a query against a table name we made up.
 import type { Env } from '../../../../_lib/auth';
+import { runWithAudit } from '../../../../_lib/audit';
 import { getSessionUser, jsonResponse, checkCsrf, canManageSymposium } from '../../../../_lib/auth';
 import { KIND_TABLES, rowFromInput, triggerRebuild, conflictingSlug } from '../../../../_lib/symposium';
 import type {
@@ -26,7 +27,7 @@ function isKnownKind(value: string): value is SymposiumKind {
 
 const ROW_COLUMNS: Record<SymposiumKind, string> = {
   speakers: 'id, slug, year, name, position, company, bio, photo, linkedin, sort',
-  sessions: 'id, slug, year, title, type, time, end_time, description, speaker_slugs, sort',
+  sessions: 'id, slug, year, title, type, time, end_time, description, speaker_slugs, day, title_tr, description_tr, sort',
   committee: 'id, year, name, role, role_tr, affiliation, photo, linkedin, teams, sort',
 };
 
@@ -61,9 +62,9 @@ function updateStatement(
       const r = row as Omit<SessionRow, 'id' | 'sort'>;
       return {
         sql: `UPDATE symposium_sessions
-              SET slug = ?, title = ?, type = ?, time = ?, end_time = ?, description = ?, speaker_slugs = ?
+              SET slug = ?, title = ?, type = ?, time = ?, end_time = ?, description = ?, speaker_slugs = ?, day = ?, title_tr = ?, description_tr = ?
               WHERE id = ?`,
-        values: [r.slug, r.title, r.type, r.time, r.end_time, r.description, r.speaker_slugs, id],
+        values: [r.slug, r.title, r.type, r.time, r.end_time, r.description, r.speaker_slugs, r.day, r.title_tr, r.description_tr, id],
       };
     }
     case 'committee': {
@@ -83,7 +84,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env, params })
   if (!isKnownKind(kind)) return jsonResponse({ error: 'Not found' }, 404);
   const id = String(params.id);
 
-  if (!checkCsrf(request)) return jsonResponse({ error: 'Forbidden' }, 403);
+  if (!checkCsrf(request, env)) return jsonResponse({ error: 'Forbidden' }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Not authenticated' }, 401);
   if (!canManageSymposium(user)) return jsonResponse({ error: 'Forbidden' }, 403);
@@ -130,7 +131,10 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env, params })
   }
 
   const { sql, values } = updateStatement(kind, row, id);
-  await env.DB.prepare(sql).bind(...values).run();
+  await runWithAudit(env.DB, [env.DB.prepare(sql).bind(...values)], {
+    userId: user.id, action: `symposium.${kind}.update`, targetType: kind, targetId: id,
+    details: { year: existing.year, label: (row as { name?: string; title?: string }).name ?? (row as { title?: string }).title ?? null },
+  });
 
   const rebuild = await triggerRebuild(env);
   return jsonResponse({ ok: true, rebuild });
@@ -141,7 +145,7 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env, params
   if (!isKnownKind(kind)) return jsonResponse({ error: 'Not found' }, 404);
   const id = String(params.id);
 
-  if (!checkCsrf(request)) return jsonResponse({ error: 'Forbidden' }, 403);
+  if (!checkCsrf(request, env)) return jsonResponse({ error: 'Forbidden' }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Not authenticated' }, 401);
   if (!canManageSymposium(user)) return jsonResponse({ error: 'Forbidden' }, 403);
@@ -150,7 +154,10 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env, params
   if (!existing) return jsonResponse({ error: 'Not found' }, 404);
 
   const table = KIND_TABLES[kind];
-  await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+  await runWithAudit(env.DB, [env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id)], {
+    userId: user.id, action: `symposium.${kind}.delete`, targetType: kind, targetId: id,
+    details: { year: existing.year },
+  });
 
   const rebuild = await triggerRebuild(env);
   return jsonResponse({ ok: true, rebuild });

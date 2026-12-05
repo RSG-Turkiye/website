@@ -1,6 +1,7 @@
 import type { Env } from '../../_lib/auth';
 import { getSessionUser, jsonResponse, checkCsrf, generateId, canManageAnnouncements } from '../../_lib/auth';
 import { triggerRebuild } from '../../_lib/symposium';
+import { runWithAudit } from '../../_lib/audit';
 import {
   announcementSite,
   announcementText,
@@ -22,6 +23,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
      ORDER BY created_at DESC`
   ).all<{
     id: string;
+    site: string;
     title: string;
     description: string;
     button_text: string;
@@ -34,6 +36,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return jsonResponse({
     announcements: result.results.map(a => ({
       id: a.id,
+      // The panel fills its site picker from this and sends it back on save;
+      // without it every edit moved a symposium announcement to the main site.
+      site: a.site,
       title: a.title,
       description: a.description,
       button_text: a.button_text,
@@ -46,7 +51,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!checkCsrf(request)) return jsonResponse({ error: 'Forbidden' }, 403);
+  if (!checkCsrf(request, env)) return jsonResponse({ error: 'Forbidden' }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Not authenticated' }, 401);
   if (!canManageAnnouncements(user)) return jsonResponse({ error: 'Forbidden' }, 403);
@@ -86,7 +91,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const id = generateId();
   const now = Math.floor(Date.now() / 1000);
 
-  await env.DB.prepare(
+  await runWithAudit(env.DB, [env.DB.prepare(
     `INSERT INTO announcements
       (id, site, title, description, button_text, button_url, show_as_popup, expires_at, created_by, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -104,7 +109,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     expiresAt.value,
     user.id,
     now
-  ).run();
+  )], { userId: user.id, action: 'announcement.create', targetType: 'announcement', targetId: id, details: { site: site.value, title: title.value } }, now);
 
   // A symposium announcement lives on a statically built site that reads it
   // at build time, so without this it appears at the next nightly rebuild --

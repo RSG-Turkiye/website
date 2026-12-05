@@ -6,11 +6,28 @@ export const ui = {
     "site.title": "RSG-Türkiye Student Symposium",
     "site.description":
       "Annual student symposium on computational biology and bioinformatics, organized by ISCB-SC RSG-Türkiye.",
+    "meta.schedule":
+      "The programme of the RSG-Türkiye Student Symposium: every talk, workshop and break, with times.",
+    "meta.speakers":
+      "The invited speakers of the RSG-Türkiye Student Symposium on computational biology and bioinformatics.",
+    "meta.committee":
+      "The students and early-career researchers who organise the RSG-Türkiye Student Symposium.",
+    "meta.venue":
+      "Where the RSG-Türkiye Student Symposium takes place, and how to get there.",
+    "meta.about":
+      "RSG-Türkiye, the ISCB Student Council's regional student group in Türkiye, and the annual student symposium it organises.",
+    "meta.sponsors":
+      "The organisations that support the RSG-Türkiye Student Symposium, this year and in past editions.",
+    "meta.certificates":
+      "Get your RSG-Türkiye Student Symposium certificate with the email address you registered with.",
+    "meta.editions":
+      "Every edition of the RSG-Türkiye Student Symposium: dates, cities, speakers and programmes.",
 
     "nav.home": "Home",
     "nav.speakers": "Speakers",
     "nav.schedule": "Schedule",
     "nav.venue": "Venue",
+    "nav.abstracts": "Abstracts",
     "nav.about": "About",
     "nav.sponsors": "Sponsors",
     "nav.editions": "Past Editions",
@@ -24,6 +41,14 @@ export const ui = {
       "Bringing together students and researchers in computational biology and bioinformatics.",
     "hero.cta.about": "Learn More",
 
+    "abstracts.title": "Abstract and Poster Guidelines",
+    "abstracts.subtitle": "What to send, how to format it, and how it is judged.",
+    "abstracts.deadline": "Submission deadline",
+    "abstracts.dates": "Symposium",
+    "abstracts.theme": "Theme",
+    "abstracts.deadlineTba": "To be announced",
+    "abstracts.submit": "Submit an Abstract",
+    "abstracts.soon": "The guidelines for this edition will be published here.",
     "cta.register": "Register",
     "cta.abstract": "Submit an Abstract",
     "cta.soon": "Registration and the call for abstracts open soon.",
@@ -33,6 +58,7 @@ export const ui = {
     "cta.abstract.soon": "The call for abstracts opens soon.",
     "cta.closed": "Registration and abstract submission have closed.",
     "cta.deadline": "Deadline: {date}",
+    "cta.guidelines": "Read the abstract and poster guidelines before you submit",
     "hero.countdown.days": "days to go",
     // Turkish has no plural agreement after a number, so both keys carry the
     // same string there. English does, and the hero said "1 days to go" on
@@ -50,6 +76,8 @@ export const ui = {
     "speakers.subtitle": "Meet the researchers and scientists at our symposium.",
     "speakers.filter.all": "All Editions",
     "speakers.none": "Speakers will be announced soon.",
+    "speakers.readMore": "Read full bio",
+    "speakers.close": "Close",
 
     // The wordmark under the logo, two lines by design.
     "brand.wordmark": "Student<br />Symposium",
@@ -68,6 +96,7 @@ export const ui = {
     "session.type.networking": "Networking",
     "session.type.break": "Break",
     "session.type.closing": "Closing",
+    "schedule.language": "Event language: English",
     "schedule.none": "Schedule will be announced soon.",
     // The finished state: after an edition ends, its programme stays up as a
     // record rather than reverting to "will be announced soon" about an event
@@ -107,15 +136,16 @@ export const ui = {
     "venue.directions.metro.title": "By metro: the simplest way",
     "venue.directions.metro.body": "Take the M2 line (Kızılay–Koru) and get off at ODTÜ. It is a short walk from the station to the A1 main gate on Eskişehir Yolu.",
     "venue.directions.bus.title": "By bus",
-    "venue.directions.bus.body": "EGO buses along Eskişehir Yolu stop by the campus: 339-5, 419-5, 511-5, 512-5, 521-5, 530-5, 532-5, 541-5 and 602-6. There is also an Ayrancı dolmuş, which runs on weekdays and enters at the A4 gate.",
+    "venue.directions.bus.body": "From Kızılay, take a bus from the stop right in front of Güvenpark: lines 411 and 482 and the combined lines 482-132, 411-482 and 411-132 go straight to METU and usually have a large \"ODTÜ\" sign on the front. They drop you at the A4 gate. The Ayrancı dolmuş also enters at A4, but runs on weekdays only. Avoid the other buses on Eskişehir Yolu: they stop far from the gate, across the road.",
     "venue.directions.gates.title": "Campus gates",
-    "venue.directions.gates.body": "A1 and A2 open onto Eskişehir Yolu and are the main entrances. A4 and A7 are on the 100. Yıl and Bilkent sides.",
+    "venue.directions.gates.body": "A1, the main gate on Eskişehir Yolu, is the easiest way in. Tell security at the gate that you are here for the RSG-Türkiye symposium. Buses from Kızılay come in at A4.",
     "venue.directions.campus.title": "On campus",
-    "venue.directions.campus.body": "Ring shuttles run inside the campus. METU's own map records the hall as Fizik Bölümü Üçlü Amfi: the Physics Department's triple amphitheatre, which holds U1, U2 and U3. The link below opens it on that map.",
+    "venue.directions.campus.body": "Ring shuttles run inside the campus. At weekends it is the Gray ring: it leaves the A2 gate (the Bilkent metro exit) every hour on the half hour, 08:30 to 18:30, and also stops at the A1 gate by ODTÜ station. Get off at Rektörlük. METU's own map records the hall as Fizik Bölümü Üçlü Amfi: the Physics Department's triple amphitheatre, which holds U1, U2 and U3. The link below opens it on that map.",
     "venue.directions.map": "METU campus map (PDF)",
     "venue.directions.hallOnMap": "The hall on METU's map",
     "venue.directions.interactiveMap": "Interactive campus map",
     "venue.directions.official": "METU's own transport page",
+    "venue.directions.ring": "Ring shuttle timetable",
     "venue.directions.ask": "Anything unclear? Write to us and we will point you to the door.",
 
     "about.title": "About RSG-Türkiye",
@@ -157,17 +187,60 @@ export const ui = {
     // alongside real team headings -- with no teams at all the page has no
     // headings to be the odd one out of.
     "committee.noTeam": "Organising Committee",
+
+    // Certificates: /certificates/ and the home page band. The data lives
+    // on the main site and is deleted 30 days after upload.
+    "cert.title": "Certificates",
+    "cert.subtitle": "Enter the email address you registered with.",
+    "cert.email": "Email address",
+    "cert.submit": "Find my certificates",
+    "cert.searching": "Searching…",
+    "cert.none": "No certificate found for this address. It may have passed its 30 days. Write to turkey.rsg@gmail.com and we will send it.",
+    "cert.invalid": "Please enter a valid email address.",
+    "cert.rateLimited": "Too many attempts. Please try again in ten minutes.",
+    "cert.error": "Something went wrong. Please try again later.",
+    "cert.open": "View",
+    "cert.notice.title": "Before you open it",
+    "cert.notice.body": "This certificate and your email address will be deleted from our system on {date}. Please download the PDF. After that date, write to turkey.rsg@gmail.com if you need it.",
+    "cert.notice.ok": "I understand",
+    "cert.notice.cancel": "Cancel",
+    "cert.download": "Download PDF",
+    "cert.viewerTitle": "Certificate",
+    "cert.gone": "This certificate is no longer available. Write to turkey.rsg@gmail.com.",
+    "cert.band.text": "Certificates for the {year} symposium are ready.",
+    "cert.band.button": "View your certificate",
+    "cert.kind.participation": "Participation",
+    "cert.kind.workshop": "Workshop",
+    "cert.kind.presentation": "Presentation",
+    "cert.kind.appreciation": "Appreciation",
   },
 
   tr: {
     "site.title": "RSG-Türkiye Öğrenci Sempozyumu",
     "site.description":
       "ISCB-SC RSG-Türkiye tarafından düzenlenen hesaplamalı biyoloji ve biyoinformatik alanındaki yıllık öğrenci sempozyumu.",
+    "meta.schedule":
+      "RSG-Türkiye Öğrenci Sempozyumu programı: tüm konuşmalar, atölyeler ve aralar, saatleriyle.",
+    "meta.speakers":
+      "Hesaplamalı biyoloji ve biyoinformatik alanındaki RSG-Türkiye Öğrenci Sempozyumu'nun davetli konuşmacıları.",
+    "meta.committee":
+      "RSG-Türkiye Öğrenci Sempozyumu'nu düzenleyen öğrenciler ve genç araştırmacılar.",
+    "meta.venue":
+      "RSG-Türkiye Öğrenci Sempozyumu'nun yapıldığı yer ve oraya nasıl gidileceği.",
+    "meta.about":
+      "ISCB Öğrenci Konseyi'nin Türkiye bölgesel öğrenci grubu RSG-Türkiye ve her yıl düzenlediği öğrenci sempozyumu.",
+    "meta.sponsors":
+      "RSG-Türkiye Öğrenci Sempozyumu'nu bu yıl ve geçmiş edisyonlarda destekleyen kurumlar.",
+    "meta.certificates":
+      "RSG-Türkiye Öğrenci Sempozyumu sertifikanızı kayıt olduğunuz e-posta adresiyle alın.",
+    "meta.editions":
+      "RSG-Türkiye Öğrenci Sempozyumu'nun tüm edisyonları: tarihler, şehirler, konuşmacılar ve programlar.",
 
     "nav.home": "Ana Sayfa",
     "nav.speakers": "Konuşmacılar",
     "nav.schedule": "Program",
     "nav.venue": "Mekan",
+    "nav.abstracts": "Bildiriler",
     "nav.about": "Hakkında",
     "nav.sponsors": "Sponsorlar",
     "nav.editions": "Geçmiş Sempozyumlar",
@@ -181,6 +254,14 @@ export const ui = {
       "Hesaplamalı biyoloji ve biyoinformatik alanındaki öğrencileri ve araştırmacıları bir araya getiriyoruz.",
     "hero.cta.about": "Daha Fazla",
 
+    "abstracts.title": "Bildiri ve Poster Kılavuzu",
+    "abstracts.subtitle": "Ne gönderilir, nasıl biçimlendirilir, nasıl değerlendirilir.",
+    "abstracts.deadline": "Son gönderim tarihi",
+    "abstracts.dates": "Sempozyum",
+    "abstracts.theme": "Tema",
+    "abstracts.deadlineTba": "Daha sonra duyurulacak",
+    "abstracts.submit": "Bildiri Gönder",
+    "abstracts.soon": "Bu sürümün kılavuzu burada yayımlanacak.",
     "cta.register": "Kayıt Ol",
     "cta.abstract": "Bildiri Gönder",
     "cta.soon": "Kayıt ve bildiri çağrısı yakında açılacak.",
@@ -188,6 +269,7 @@ export const ui = {
     "cta.abstract.soon": "Bildiri çağrısı yakında açılacaktır.",
     "cta.closed": "Kayıt ve bildiri gönderimi kapandı.",
     "cta.deadline": "Son tarih: {date}",
+    "cta.guidelines": "Göndermeden önce bildiri ve poster kılavuzunu okuyun",
     "hero.countdown.days": "gün kaldı",
     "hero.countdown.day": "gün kaldı",
 
@@ -202,6 +284,8 @@ export const ui = {
     "speakers.subtitle": "Sempozyumumuzdaki araştırmacı ve bilim insanlarıyla tanışın.",
     "speakers.filter.all": "Tüm Edisyonlar",
     "speakers.none": "Konuşmacılar yakında duyurulacak.",
+    "speakers.readMore": "Biyografinin tamamı",
+    "speakers.close": "Kapat",
 
     "brand.wordmark": "Öğrenci<br />Sempozyumu",
     "schedule.title": "Program",
@@ -216,6 +300,7 @@ export const ui = {
     "session.type.networking": "Tanışma",
     "session.type.break": "Ara",
     "session.type.closing": "Kapanış",
+    "schedule.language": "Etkinlik dili: İngilizce",
     "schedule.none": "Program yakında duyurulacak.",
     "schedule.past.note": "Sempozyumun gerçekleşen programı.",
     "schedule.past.none": "Bu edisyon için program kaydı yok.",
@@ -246,15 +331,16 @@ export const ui = {
     "venue.directions.metro.title": "Metro ile: en kolayı",
     "venue.directions.metro.body": "M2 hattına (Kızılay–Koru) binip ODTÜ durağında inin. İstasyondan Eskişehir Yolu üzerindeki A1 ana kapısına kısa bir yürüyüş var.",
     "venue.directions.bus.title": "Otobüs ile",
-    "venue.directions.bus.body": "Eskişehir Yolu'ndan geçen EGO otobüsleri kampüsün önünde durur: 339-5, 419-5, 511-5, 512-5, 521-5, 530-5, 532-5, 541-5 ve 602-6. Hafta içi çalışan Ayrancı dolmuşu da kampüse A4 kapısından girer.",
+    "venue.directions.bus.body": "Kızılay'dan gelecekseniz Güvenpark'ın hemen önündeki duraktan binin: 411, 482 ve 482-132, 411-482, 411-132 gibi birleşik hatlar doğrudan ODTÜ'ye gelir, önlerinde genellikle büyük bir \"ODTÜ\" yazısı olur. Bu otobüsler A4 kapısında bırakır. Ayrancı dolmuşu da A4'ten girer, ama yalnızca hafta içi çalışır. Eskişehir Yolu'ndan geçen diğer otobüsler kapıdan çok uzakta, yolun karşısında bırakır; onları önermiyoruz.",
     "venue.directions.gates.title": "Kampüs kapıları",
-    "venue.directions.gates.body": "A1 ve A2 Eskişehir Yolu'na açılır, ana giriş kapılarıdır. A4 ve A7 ise 100. Yıl ve Bilkent tarafındadır.",
+    "venue.directions.gates.body": "En kolay giriş, Eskişehir Yolu üzerindeki A1 ana kapısıdır. Kapıdaki güvenliğe RSG-Türkiye sempozyumu için geldiğinizi söyleyin. Kızılay'dan gelen otobüsler A4 kapısından girer.",
     "venue.directions.campus.title": "Kampüs içinde",
-    "venue.directions.campus.body": "Kampüs içinde ring servisleri çalışır. ODTÜ'nün kendi haritası salonu Fizik Bölümü Üçlü Amfi olarak kaydediyor; U1, U2 ve U3 bu binadadır. Aşağıdaki bağlantı doğrudan haritadaki yerine gider.",
+    "venue.directions.campus.body": "Kampüs içinde ring servisleri çalışır. Hafta sonu Gri Ring çalışır: 08.30'dan 18.30'a kadar her saat buçukta A2 kapısından (Bilkent metro çıkışı) kalkar, ODTÜ durağının çıkışındaki A1 kapısında da durur. Rektörlük durağında inin. ODTÜ'nün kendi haritası salonu Fizik Bölümü Üçlü Amfi olarak kaydediyor; U1, U2 ve U3 bu binadadır. Aşağıdaki bağlantı doğrudan haritadaki yerine gider.",
     "venue.directions.map": "ODTÜ kampüs haritası (PDF)",
     "venue.directions.hallOnMap": "Salonun ODTÜ haritasındaki yeri",
     "venue.directions.interactiveMap": "Etkileşimli kampüs haritası",
     "venue.directions.official": "ODTÜ'nün kendi ulaşım sayfası",
+    "venue.directions.ring": "Ring saatleri",
     "venue.directions.ask": "Aklınıza takılan bir şey mi var? Bize yazın, kapıya kadar tarif edelim.",
 
     "about.title": "RSG-Türkiye Hakkında",
@@ -290,6 +376,30 @@ export const ui = {
     "committee.subtitle": "Sempozyumun arkasındaki ekip.",
     "committee.tba": "Düzenleme kurulu yakında duyurulacak.",
     "committee.noTeam": "Düzenleme Kurulu",
+
+    "cert.title": "Sertifikalar",
+    "cert.subtitle": "Kayıt olurken kullandığın e-posta adresini gir.",
+    "cert.email": "E-posta adresi",
+    "cert.submit": "Sertifikalarımı bul",
+    "cert.searching": "Aranıyor…",
+    "cert.none": "Bu adrese ait sertifika bulunamadı. 30 günlük süresi dolmuş olabilir. turkey.rsg@gmail.com adresine yaz, sana gönderelim.",
+    "cert.invalid": "Lütfen geçerli bir e-posta adresi gir.",
+    "cert.rateLimited": "Çok fazla deneme yapıldı. Lütfen on dakika sonra tekrar dene.",
+    "cert.error": "Bir sorun oluştu. Lütfen daha sonra tekrar dene.",
+    "cert.open": "Görüntüle",
+    "cert.notice.title": "Açmadan önce",
+    "cert.notice.body": "Bu sertifika ve e-posta adresin {date} tarihinde sistemimizden silinecek. Lütfen PDF'i indir. Bu tarihten sonra ihtiyacın olursa turkey.rsg@gmail.com adresine yaz.",
+    "cert.notice.ok": "Anladım",
+    "cert.notice.cancel": "Vazgeç",
+    "cert.download": "PDF'i indir",
+    "cert.viewerTitle": "Sertifika",
+    "cert.gone": "Bu sertifika artık mevcut değil. turkey.rsg@gmail.com adresine yaz.",
+    "cert.band.text": "{year} sempozyumunun sertifikaları hazır.",
+    "cert.band.button": "Sertifikanı görüntüle",
+    "cert.kind.participation": "Katılım",
+    "cert.kind.workshop": "Workshop",
+    "cert.kind.presentation": "Sunum",
+    "cert.kind.appreciation": "Teşekkür",
   },
 } as const;
 

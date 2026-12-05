@@ -16,16 +16,38 @@ bucket_name = "rsg-blog-images"
 binding = "MAIL_ATTACHMENTS"
 bucket_name = "rsg-mail-attachments"
 
+# The graduate guide's nightly backups (functions/_lib/guide-backup.ts).
+# Private: no public URL. Create it once: npx wrangler r2 bucket create rsg-guide-backups
+[[r2_buckets]]
+binding = "GUIDE_BACKUPS"
+bucket_name = "rsg-guide-backups"
+
 [vars]
 GOOGLE_CLIENT_ID = "273051123979-t52aq69ueh1mji460qie6ip2j68c3agc.apps.googleusercontent.com"
 PUBLIC_BLOG_IMAGES_URL = "https://rsg-turkiye.iscbsc.org/api/images"
+# The LinkedIn Page the site posts as, by its public vanity name
+# (linkedin.com/company/<this>). Connecting LinkedIn checks the signing-in
+# member administers this Page. See README, "Social media and connections".
+LINKEDIN_ORGANIZATION = "rsgturkey"
+# The day the Buffer API key (Pages secret BUFFER_API_KEY) expires. Buffer
+# keys last a year; the panel warns 14 days before and the admins get mail at
+# 30, 14 and 3 days. A new key means a new date here. See README, "Buffer".
+BUFFER_KEY_EXPIRES = "2027-10-19"
+# Cloudflare Web Analytics, read by the admin Statistics section through the
+# GraphQL API with the secret CF_ANALYTICS_TOKEN ("Account Analytics: Read").
+# The account id is not a secret. WEB_ANALYTICS_SINCE is the day the beacon
+# went live (YYYY-MM-DD); periods before it show a dash instead of a zero.
+# The hourly usage alert reads today's requests and D1 rows with the same two.
+# See README, "Statistics".
+CF_ACCOUNT_ID = "3408a71c05e0d833ff9ccd9750d249af"
+WEB_ANALYTICS_SINCE = "2026-10-23"
 # The address members' mail is sent from. Gmail accepts any address verified
 # as a "send mail as" alias on the sending account, so switching to
 # rsg-turkey@iscbsc.org once that alias works is a change to this line only --
 # no code change. See README, "Sending mail as RSG".
 RSG_MAIL_FROM = "turkey.rsg@gmail.com"
-# GitHub username to notify (via a GitHub issue assigned to them) the
-# moment a member submits a blog post -- must be a real person's account,
+# GitHub username to notify (via a GitHub issue assigned to them) when a
+# finished symposium's archive pull request needs merging -- must be a real person's account,
 # never the same account GITHUB_PAT belongs to (GitHub never notifies an
 # account about its own actions). Update this when leadership changes --
 # see the README's Deployment section for the full explanation.

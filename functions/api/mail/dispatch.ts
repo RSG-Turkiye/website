@@ -1,4 +1,5 @@
 import type { Env } from '../../_lib/auth';
+import { appendAudit } from '../../_lib/audit';
 import { jsonResponse } from '../../_lib/auth';
 import { checkRateLimit } from '../../_lib/mail';
 import { shouldGiveUp, withinSendingWindow, SEND_WINDOW } from '../../_lib/schedule';
@@ -7,8 +8,13 @@ import {
   needsSplitting,
   splitRecipients,
   remainingRecipients,
+  CLAIM_LEASE_SECONDS,
 } from '../../_lib/mail-queue';
+import { expireGrants } from '../../_lib/role-grants';
+import { pruneDrafts, shepherd } from '../../_lib/cms-shepherd';
 import { startRun, finishRun, markPhase, pruneRuns, isPruneTick } from '../../_lib/dispatch-log';
+import { checkUsage } from '../../_lib/usage';
+import type { AnalyticsEnv } from '../../_lib/web-analytics';
 import {
   resolveAttachments,
   sendAndLog,
@@ -28,9 +34,13 @@ interface ScheduledRow {
   body: string;
   attachment_ids: string;
   first_tried_at: number | null;
+  /** Why the last tick did not send it, e.g. 'rate_limit_day'. Null when none failed. */
+  last_error: string | null;
   /** Set when an earlier invocation took this row to send it. Null on a row
    * nobody has started, and on every row written before the column existed. */
   claimed_at: number | null;
+  /** Set on a bulk personal mail row; null on everything else. */
+  campaign_id: string | null;
 }
 
 /**
@@ -90,19 +100,18 @@ const BYTE_BUDGET = 40 * 1024 * 1024;
  */
 const PER_SENDER = 2;
 
-/**
- * How long a claimed row stays untouchable.
- *
- * Long enough that a healthy dispatch always finishes and deletes the row
- * inside it, short enough that a genuine crash before the send retries
- * promptly. The row is not lost either way -- past the lease it is
- * reconsidered, and sent_emails.scheduled_id then says whether it already
- * went out.
- */
-const CLAIM_LEASE_SECONDS = 10 * 60;
 
 /** Wider than BATCH so there is something to be fair between. */
 const CANDIDATE_WINDOW = 60;
+
+/**
+ * Campaign rows read per tick, in their own window. A mail-out queues
+ * hundreds of rows due at once; in the shared window they filled all sixty
+ * places and hid every other member's mail until they had drained -- two
+ * days for a large list held by the daily quota. PER_SENDER would only ever
+ * take two of them a tick anyway.
+ */
+const CAMPAIGN_WINDOW = 4;
 
 /**
  * Settles up with rows whose lease expired, before anything else looks at them.
@@ -204,9 +213,9 @@ async function splitRows(env: Env, rows: ScheduledRow[], now: number): Promise<v
         env.DB.prepare(
           `INSERT INTO scheduled_emails
              (id, sender_user_id, recipients, subject, body, attachment_ids,
-              scheduled_at, attempts, created_at, updated_at)
+              scheduled_at, attempts, created_at, updated_at, campaign_id)
            SELECT ?, sender_user_id, ?, subject, body, attachment_ids,
-                  scheduled_at, 0, ?, ?
+                  scheduled_at, 0, ?, ?, campaign_id
            FROM scheduled_emails WHERE id = ? AND recipients = ?`
         ).bind(crypto.randomUUID(), JSON.stringify(list), now, now, row.id, original)
       );
@@ -231,7 +240,29 @@ async function splitRows(env: Env, rows: ScheduledRow[], now: number): Promise<v
 
 /** Every distinct attachment in the candidate window, by size on disk. */
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+/**
+ * The scheduler acting on someone's queued mail goes in the admin log under
+ * the person who queued it. Never throws: the row is already settled, and a
+ * failed log line must not turn into a retry that sends the mail again.
+ */
+async function auditOutcome(
+  env: Env, row: { id: string; sender_user_id: string; subject: string; campaign_id?: string | null }, action: string,
+  details: Record<string, unknown>, now: number,
+): Promise<void> {
+  try {
+    await appendAudit(env.DB, {
+      userId: row.sender_user_id, action, targetType: 'scheduled_email', targetId: row.id,
+      // A campaign letter's subject is filled in with the person's name, and
+      // the log is kept a year: it names the campaign instead.
+      details: { ...(row.campaign_id ? { campaign: row.campaign_id } : { subject: row.subject }), by: 'scheduler', ...details },
+    }, now);
+  } catch (err) {
+    console.error('audit write failed', err);
+  }
+}
+
+export const onRequestPost: PagesFunction<Env & AnalyticsEnv> = async (context) => {
+  const { request, env } = context;
   // Without this, anyone could drain the queue early or burn the Gmail quota
   // by hammering the endpoint.
   const secret = request.headers.get('X-Dispatch-Secret');
@@ -249,6 +280,56 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // and they need opposite fixes. See dispatch-log.ts.
   const runId = await startRun(env.DB, crypto.randomUUID(), now);
 
+  // Role grants with an end date stop working within the hour, so the sweep
+  // runs on the hourly tick before the sending-window check: a grant that
+  // ends at night must not stay effective until morning. A failure is logged
+  // and never blocks mail.
+  if (isPruneTick(now)) {
+    try {
+      await expireGrants(env.DB, now);
+    } catch (err) {
+      console.error('expireGrants failed', err);
+    }
+    // Finished CMS drafts older than 90 days; same rule: never blocks mail.
+    try {
+      await pruneDrafts(env.DB, now);
+    } catch (err) {
+      console.error('pruneDrafts failed', err);
+    }
+    // Today's free-tier usage, and the admins' mail at 70% and 90%
+    // (usage.ts). Hourly, at night too: the limits reset at 00:00 UTC, not
+    // with the sending window. Under waitUntil like the shepherd, so a slow
+    // Cloudflare API never delays this answer; a failure is logged and never
+    // blocks mail.
+    const usage = (async () => {
+      try {
+        await checkUsage(env, now);
+      } catch (err) {
+        console.error('usage check failed', err);
+      }
+    })();
+    if (typeof context.waitUntil === 'function') context.waitUntil(usage);
+    else await usage;
+  }
+
+  // The CMS pull-request shepherd (cms-shepherd.ts) runs once on every tick:
+  // just before the night-time return, or after the mail work. Its GitHub
+  // requests share this invocation's subrequest limit with the mail, which
+  // goes first. It runs under waitUntil, so the mail answer never waits on
+  // GitHub; a failure is logged and never blocks mail. (Without waitUntil,
+  // as in some tests, it is awaited.)
+  const runShepherd = async () => {
+    const run = (async () => {
+      try {
+        await shepherd(env, now, new URL(request.url).origin);
+      } catch (err) {
+        console.error('cms shepherd failed', err);
+      }
+    })();
+    if (typeof context.waitUntil === 'function') context.waitUntil(run);
+    else await run;
+  };
+
   // The queue delivers during waking hours only. Cloudflare invokes this
   // Worker whenever it likes -- on 2026-09-05 that was 04:10 and 07:38 in the
   // morning -- and nobody chose those hours for their mail. Rows simply wait:
@@ -257,6 +338,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!withinSendingWindow(new Date())) {
     const held = `outside ${SEND_WINDOW.startHour}:00-${SEND_WINDOW.endHour}:00 Europe/Istanbul`;
     await finishRun(env.DB, runId, now, { candidates: 0, planned: 0, sent: 0, failed: 0, retried: 0, alreadySent: 0, held });
+    await runShepherd();
     return jsonResponse({ ok: true, processed: 0, sent: 0, failed: 0, retried: 0, alreadySent: 0, held });
   }
 
@@ -270,6 +352,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       error: err instanceof Error ? err.message : String(err),
     });
     throw err;
+  } finally {
+    // After the mail work, whether it finished or threw.
+    await runShepherd();
   }
 };
 
@@ -285,15 +370,21 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
   // which the version that cached 12.8 MB of encoded string could.
   const attachmentCache: AttachmentCache = new Map();
 
-  const candidates = await env.DB.prepare(
+  // Two windows, each on its own partial index (db/schema.sql, 8p): ordinary
+  // mail first, so it leads every round of planTick, then a few campaign rows.
+  const window = (campaign: boolean, limit: number) => env.DB.prepare(
     `SELECT id, sender_user_id, recipients, subject, body,
-            attachment_ids, first_tried_at, claimed_at
+            attachment_ids, first_tried_at, last_error, claimed_at, campaign_id
      FROM scheduled_emails
-     WHERE scheduled_at <= ?
+     WHERE campaign_id ${campaign ? 'IS NOT NULL' : 'IS NULL'}
+       AND scheduled_at <= ?
        AND (claimed_at IS NULL OR claimed_at <= ?)
      ORDER BY scheduled_at ASC
      LIMIT ?`
-  ).bind(now, now - CLAIM_LEASE_SECONDS, CANDIDATE_WINDOW).all<ScheduledRow>();
+  ).bind(now, now - CLAIM_LEASE_SECONDS, limit).all<ScheduledRow>();
+  const plain = await window(false, CANDIDATE_WINDOW);
+  const campaignRows = await window(true, CAMPAIGN_WINDOW);
+  const candidates = { results: [...(plain.results ?? []), ...(campaignRows.results ?? [])] };
 
   // Oldest first still, but no sender takes more than PER_SENDER of a tick.
   // Attachment sizes decide how much of a tick each row costs, so they are
@@ -336,6 +427,10 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
   let sent = 0;
   let failed = 0;
   let retried = 0;
+  // Set when a campaign row is held by a quota: every campaign row shares
+  // that quota, so the rest of this tick's campaign rows are held without
+  // counting again or touching their rows.
+  let campaignHeld = false;
 
   for (const row of due.results) {
     // Malformed recipients/attachment_ids is terminal: it can never become
@@ -379,11 +474,13 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       body: row.body,
       attachmentIds,
       scheduledId: row.id,
+      campaignId: row.campaign_id ?? undefined,
     };
 
     const drop = async (reason: string) => {
       await logFailure(env, input, reason);
       await env.DB.prepare('DELETE FROM scheduled_emails WHERE id = ?').bind(row.id).run();
+      await auditOutcome(env, row, 'mail.scheduled.dropped', { reason }, now);
       failed++;
     };
 
@@ -397,9 +494,11 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
     try {
       // Revoking someone's permission has to stop mail they queued before it was
       // revoked, or revocation means nothing. Terminal: it will not resolve.
-      const sender = await env.DB.prepare('SELECT is_sender FROM users WHERE id = ?')
-        .bind(row.sender_user_id).first<{ is_sender: number }>();
-      if (!sender || sender.is_sender !== 1) {
+      // A campaign may also be started by an admin who is not a sender
+      // (src/lib/mail-campaign.ts); the same rule holds when it goes out.
+      const sender = await env.DB.prepare('SELECT is_sender, is_admin FROM users WHERE id = ?')
+        .bind(row.sender_user_id).first<{ is_sender: number; is_admin: number }>();
+      if (!sender || !(sender.is_sender === 1 || (row.campaign_id && sender.is_admin === 1))) {
         await drop('Sender no longer authorised when the scheduled time arrived');
         continue;
       }
@@ -414,7 +513,33 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       // ticks stopping at `planned` to prove it. Everything terminal and cheap
       // belongs above the expensive step.
       if (shouldGiveUp(row.first_tried_at, now)) {
-        await drop('Killed the dispatcher on every attempt across the retry window');
+        // last_error is the reason the last handled attempt failed. With none,
+        // every attempt died before it could record one -- the case this
+        // check was written for.
+        await drop(row.last_error
+          ? `Gave up after the retry window; last error: ${row.last_error}`
+          : 'Killed the dispatcher on every attempt across the retry window');
+        continue;
+      }
+
+      // A full quota is checked before the attempt is recorded, so waiting for
+      // it never runs the give-up clock. The quotas are rolling 24-hour counts
+      // and the clock allows six hours: when the check sat below the stamp, a
+      // round queued on a day the quota was nearly spent was held, its clock
+      // ran out, and it was deleted unsent with the message above. Nothing
+      // here needs the attachment, so it costs a count query and cannot kill
+      // the tick -- which is the one property the stamp below must come before.
+      if (row.campaign_id && campaignHeld) {
+        retried++;
+        continue;
+      }
+      const limit = await checkRateLimit(env.DB, row.sender_user_id, recipients.length, now, { campaign: !!row.campaign_id });
+      if (!limit.ok) {
+        if (row.campaign_id) campaignHeld = true;
+        await env.DB.prepare(
+          'UPDATE scheduled_emails SET last_error = ?, updated_at = ? WHERE id = ?'
+        ).bind(limit.code, now, row.id).run();
+        retried++;
         continue;
       }
 
@@ -436,10 +561,15 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       // it did not use. The retry window is six hours and a tick is a minute,
       // so it can afford that; what it cannot afford is a row that is never
       // retired at all.
+      //
+      // last_error is cleared with it: what it holds now is about an earlier
+      // tick (often a quota hold, above), and a row that dies in this attempt
+      // must not later be retired under that stale reason.
       await env.DB.prepare(
         `UPDATE scheduled_emails
          SET attempts = attempts + 1,
              first_tried_at = COALESCE(first_tried_at, ?),
+             last_error = NULL,
              updated_at = ?
          WHERE id = ?`
       ).bind(now, now, row.id).run();
@@ -454,22 +584,6 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       // Past the R2 read and the base64, which is where the memory goes.
       await markPhase(env.DB, runId, 'resolved', row.id);
 
-      // A full rate limit is transient — wait for the next tick, up to the
-      // retry window.
-      const limit = await checkRateLimit(env.DB, row.sender_user_id, recipients.length, now);
-      if (!limit.ok) {
-        // Only the reason is recorded: the attempt was already counted above,
-        // and counting it twice would retire the row in half the window. The
-        // give-up check that used to live here has gone with it -- it ran on
-        // the same clock, in the same iteration, as the one above, so it could
-        // never be true, and the message it wrote when it supposedly fired
-        // said the dispatcher had been killed, which was not what happened.
-        await env.DB.prepare(
-          'UPDATE scheduled_emails SET last_error = ?, updated_at = ? WHERE id = ?'
-        ).bind(limit.code, now, row.id).run();
-        retried++;
-        continue;
-      }
 
       // Claimed before the send and committed on its own, so that an
       // invocation killed mid-send leaves a row that is visibly in flight
@@ -529,6 +643,10 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       }
       if (firstFailure !== undefined) throw firstFailure;
       await markPhase(env.DB, runId, 'sent', row.id);
+      await auditOutcome(env, row, 'mail.scheduled.sent', {
+        sent: results.filter((r) => r.status === 'sent').length,
+        failed: results.filter((r) => r.status !== 'sent').length,
+      }, now);
       if (results.some(r => r.status === 'sent')) sent++; else failed++;
     } catch (err) {
       // Unlike malformed JSON, a throw here (a D1 hiccup, a transient R2 read
@@ -554,6 +672,7 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
       } else if (shouldGiveUp(row.first_tried_at, now)) {
         await logFailure(env, input, 'Unexpected error, giving up after retry window: ' + message);
         await env.DB.prepare('DELETE FROM scheduled_emails WHERE id = ?').bind(row.id).run();
+        await auditOutcome(env, row, 'mail.scheduled.dropped', { reason: 'retry window elapsed' }, now);
         failed++;
       } else {
         // Only the reason. The attempt was counted before the work began, and
@@ -580,7 +699,9 @@ async function tick(env: Env, now: number, runId: string | null): Promise<Respon
     alreadySent,
   });
   // Hourly rather than every minute; see isPruneTick.
-  if (isPruneTick(now)) await pruneRuns(env.DB, now);
+  if (isPruneTick(now)) {
+    await pruneRuns(env.DB, now);
+  }
 
   return jsonResponse({ ok: true, processed: due.results.length, sent, failed, retried, alreadySent });
 }

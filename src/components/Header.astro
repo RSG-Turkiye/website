@@ -1,26 +1,13 @@
 ---
 import LanguageIcon from './LanguageIcon.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/ui';
-import { getCollection } from 'astro:content';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const prefix = lang === 'tr' ? '/tr' : '';
 
-/**
- * The years in the webinars dropdown.
- *
- * These were five hand-written links, 2026 down to 2022, and 2026 had no
- * webinars in either language: the menu offered a year and the page it opened
- * was empty. The years that do exist in Turkish are not the same set as in
- * English either -- Turkish has nine 2024 talks and English has one -- so a
- * single hardcoded list could not have been right for both.
- *
- * The listing page filters on the #year fragment, so these are the years it
- * has something to show. Newest five, which is what the menu had room for.
- */
-const webinars = await getCollection('webinars', ({ id, data }) => id.startsWith(`${lang}/`) && !data.draft);
-const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => b - a).slice(0, 5);
+// The symposium site has its own Turkish pages; a Turkish reader should land on them.
+const symposiumUrl = lang === 'tr' ? 'https://symposium.rsg-turkiye.iscbsc.org/tr/' : 'https://symposium.rsg-turkiye.iscbsc.org/';
 ---
 
 <header class="fixed top-0 left-0 right-0 z-50 bg-navy h-16 border-b border-[#1a2744]">
@@ -29,28 +16,39 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
     <!-- Logo / Brand -->
     <a href={prefix ? `${prefix}/` : '/'} class="flex items-center gap-2 text-white font-bold text-lg shrink-0 no-underline">
       <img src="/logo/rsgturkey_logo_144.png" alt="RSG-Turkiye Logo" width="36" height="36" class="rounded bg-white p-0.5" />
-      <span class="hidden sm:inline">{t('brand.name')}</span>
+      <span class="hidden sm:inline lg:hidden xl:inline">{t('brand.name')}</span>
     </a>
 
     <!-- Desktop nav -->
     <nav class="hidden lg:flex items-center gap-1">
       <a href={prefix ? `${prefix}/` : '/'} class="nav-link">{t('nav.home')}</a>
       <a href={`${prefix}/about/`} class="nav-link">{t('nav.about')}</a>
-      <a href={`${prefix}/blog/`} class="nav-link">{t('nav.blog')}</a>
-
-      <!-- Webinars dropdown -->
+      <!-- Events dropdown: the symposium, workshops and hackathons are all
+           events, so they sit under one item instead of three. -->
       <div class="relative group">
-        <a href={`${prefix}/webinars/`} class="nav-link">{t('nav.webinars')}</a>
+        <a href={`${prefix}/events/`} class="nav-link">{t('nav.events')}</a>
         <div class="dropdown-menu">
-          {menuYears.map((year) => (
-            <a href={`${prefix}/webinars#${year}`} class="dropdown-item">{year}</a>
-          ))}
+          <a href={`${prefix}/events/`} class="dropdown-item">{t('nav.allEvents')}</a>
+          <a href={symposiumUrl} class="dropdown-item">{t('nav.symposium')} ↗</a>
+          <a href={`${prefix}/workshops/`} class="dropdown-item">{t('nav.workshops')}</a>
+          <a href={`${prefix}/workshops/#nf-core`} class="dropdown-item">{t('nav.nfcore')}</a>
         </div>
       </div>
-
-      <a href={`${prefix}/resources/`} class="nav-link">{t('nav.resources')}</a>
-      <a href={`${prefix}/learning-paths/`} class="nav-link">{t('nav.learningPaths')}</a>
-      <a href="https://symposium.rsg-turkiye.iscbsc.org" class="nav-link">{t('nav.symposium')}</a>
+      <!-- Learn dropdown: five reading and listening pages under one item, so
+           the top bar has room and the graduate guide stays in view. It has
+           no page of its own, so the item is a button; focus opens the menu
+           (focus-within), which also covers a tap on a tablet. -->
+      <div class="relative group">
+        <button type="button" class="nav-link" aria-haspopup="true">{t('nav.learn')}</button>
+        <div class="dropdown-menu">
+          <a href={`${prefix}/webinars/`} class="dropdown-item">{t('nav.webinars')}</a>
+          <a href={`${prefix}/learning-paths/`} class="dropdown-item">{t('nav.learningPaths')}</a>
+          <a href={`${prefix}/resources/`} class="dropdown-item">{t('nav.resources')}</a>
+          <a href={`${prefix}/blog/`} class="dropdown-item">{t('nav.blog')}</a>
+          <a href={`${prefix}/podcast/`} class="dropdown-item">{t('nav.podcast')}</a>
+        </div>
+      </div>
+      <a href={`${prefix}/guide/`} class="nav-link">{t('nav.guide')}</a>
       <a id="membersNavLink" href={`${prefix}/members/`} class="nav-link hidden">{t('nav.members')}</a>
     </nav>
 
@@ -88,14 +86,18 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
   <div id="mobileNav" class="hidden lg:hidden bg-navy border-t border-white/10 px-6 pb-4 flex-col">
     <a href={prefix ? `${prefix}/` : '/'} class="mobile-link">{t('nav.home')}</a>
     <a href={`${prefix}/about/`} class="mobile-link">{t('nav.about')}</a>
-    <a href={`${prefix}/blog/`} class="mobile-link">{t('nav.blog')}</a>
-    <a href={`${prefix}/podcast/`} class="mobile-link">{t('nav.podcast')}</a>
-    <a href={`${prefix}/webinars/`} class="mobile-link">{t('nav.webinars')}</a>
-    <a href={`${prefix}/resources/`} class="mobile-link">{t('nav.resources')}</a>
-    <a href={`${prefix}/learning-paths/`} class="mobile-link">{t('nav.learningPaths')}</a>
-    <a href="https://symposium.rsg-turkiye.iscbsc.org" class="mobile-link">{t('nav.symposium')}</a>
+    <a href={`${prefix}/events/`} class="mobile-link">{t('nav.events')}</a>
+    <a href={symposiumUrl} class="mobile-link mobile-sublink">{t('nav.symposium')} ↗</a>
+    <a href={`${prefix}/workshops/`} class="mobile-link mobile-sublink">{t('nav.workshops')}</a>
+    <p class="mobile-heading">{t('nav.learn')}</p>
+    <a href={`${prefix}/webinars/`} class="mobile-link mobile-sublink">{t('nav.webinars')}</a>
+    <a href={`${prefix}/learning-paths/`} class="mobile-link mobile-sublink">{t('nav.learningPaths')}</a>
+    <a href={`${prefix}/resources/`} class="mobile-link mobile-sublink">{t('nav.resources')}</a>
+    <a href={`${prefix}/blog/`} class="mobile-link mobile-sublink">{t('nav.blog')}</a>
+    <a href={`${prefix}/podcast/`} class="mobile-link mobile-sublink">{t('nav.podcast')}</a>
+    <a href={`${prefix}/guide/`} class="mobile-link">{t('nav.guide')}</a>
     <a id="membersMobileLink" href={`${prefix}/members/`} class="mobile-link hidden">{t('nav.members')}</a>
-    <a href={`${prefix}/join/`} class="mt-3 flex items-center justify-center px-4 py-2 rounded bg-red text-white text-sm font-medium no-underline">
+    <a id="joinMobileLink" href={`${prefix}/join/`} class="mt-3 flex items-center justify-center px-4 py-2 rounded bg-red text-white text-sm font-medium no-underline">
       {t('nav.join')}
     </a>
     <div id="mobileAuthArea" class="mt-2"></div>
@@ -107,7 +109,11 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
 
   /* Nav links: white text, red underline on active/hover */
   .nav-link {
-    @apply px-3 py-1.5 text-sm font-medium text-white/90 rounded hover:text-white hover:bg-white/10 transition-colors no-underline;
+    @apply px-3 py-1.5 text-sm font-medium text-white/90 rounded hover:text-white hover:bg-white/10 transition-colors no-underline whitespace-nowrap;
+  }
+
+  button.nav-link {
+    @apply cursor-pointer bg-transparent border-0;
   }
 
   /* Dropdown panel */
@@ -115,17 +121,36 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
     @apply hidden absolute top-full left-0 mt-1 min-w-[160px] bg-white rounded shadow-lg border border-border py-1 z-10;
   }
 
-  .group:hover .dropdown-menu {
+  /* Hover for the mouse, focus-within for the keyboard: tabbing onto the
+     item opens its menu so the links inside it can be reached too. */
+  .group:hover .dropdown-menu,
+  .group:focus-within .dropdown-menu {
     @apply flex flex-col;
   }
 
   .dropdown-item {
-    @apply block px-4 py-2 text-sm text-navy hover:bg-navy-light hover:text-navy-mid no-underline transition-colors;
+    @apply block px-4 py-2 text-sm text-navy hover:bg-navy-light hover:text-navy-mid no-underline transition-colors whitespace-nowrap;
   }
 
   /* Mobile links */
   .mobile-link {
     @apply block py-2.5 text-sm text-white/90 hover:text-white border-b border-white/10 no-underline;
+  }
+
+  /* The members link starts hidden and is shown only to a signed-in visitor.
+     `display: block` above outranked the `hidden` utility, so on phones it
+     showed to everyone and led signed-out readers to a sign-in wall. */
+  .mobile-link.hidden {
+    display: none;
+  }
+
+  .mobile-sublink {
+    @apply pl-4 text-white/75;
+  }
+
+  /* A group label on phones: not a link, so it reads as a heading. */
+  .mobile-heading {
+    @apply pt-3 pb-1 text-xs font-semibold text-white/60 border-b border-white/10;
   }
 </style>
 
@@ -147,6 +172,17 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
     el.addEventListener('mouseover', function () { el.style.background = colour; });
     el.addEventListener('mouseout', function () { el.style.background = ''; });
   }
+
+  // Signing out drops the admin panel's unsaved content copies (rsg:cms:*,
+  // src/scripts/admin/sections/cms.ts): the next person on this browser
+  // must not find someone else's draft text.
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !f.getAttribute || f.getAttribute('action') !== '/auth/logout') return;
+    try {
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('rsg:cms:') === 0) localStorage.removeItem(k); });
+    } catch (err) { /* storage blocked: nothing was kept */ }
+  }, true);
 
   (function () {
     var btn = document.getElementById('mobileMenuBtn');
@@ -198,18 +234,34 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
      * So the fetch is caught here, on its own, and the renderer below is left
      * to fail loudly if it is ever broken again.
      */
+    /*
+     * Who is signed in is asked of /api/me only when the answer may be yes.
+     * The session cookie is HttpOnly, so sign-in also sets a readable
+     * rsg_signed_in marker; without it the visitor is signed out, the page
+     * renders that way at once, and no request is made. Asking on every page
+     * view cost a Function call per visit and hid Join and Sign in until it
+     * answered -- and on 2026-10-18, when D1 refused reads, it answered late.
+     * Sessions from before the marker get one check per browser session (the
+     * probe), and /api/me hands them the marker.
+     */
     var cached = getCached();
+    var hasMarker = /(?:^|;\s*)rsg_signed_in=1(?:;|$)/.test(document.cookie);
+    var probed = false;
+    try { probed = sessionStorage.getItem('rsg_me_probed') === '1'; } catch (e) {}
+    var mustAsk = !cached && (hasMarker || !probed);
+    if (mustAsk && !hasMarker) { try { sessionStorage.setItem('rsg_me_probed', '1'); } catch (e) {} }
     (cached
       ? Promise.resolve(cached)
-      : fetch('/api/me')
-          .then(function (r) { return r.json(); })
-          .then(function (d) { if (d.user) { setCache(d); } return d; })
-          .catch(function () { return null; }))
+      : !mustAsk
+        ? Promise.resolve({ user: null })
+        : fetch('/api/me')
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (d.user) { setCache(d); } return d; })
+            .catch(function () { return null; }))
       .then(function (data) {
         if (!data) {
           // The request failed. Show the site as it looks to a visitor who is
           // not signed in, which is the safe reading of "we do not know".
-          authArea.classList.remove('hidden');
           var fallbackJoin = document.getElementById('joinBtn');
           if (fallbackJoin) { fallbackJoin.classList.remove('hidden'); fallbackJoin.classList.add('lg:inline-flex'); }
           return;
@@ -219,13 +271,19 @@ const menuYears = [...new Set(webinars.map((w) => w.data.year))].sort((a, b) => 
           joinBtn.classList.remove('hidden');
           joinBtn.classList.add('lg:inline-flex');
         }
+        // A member has already joined: the phone menu drops its Join button,
+        // as the top bar on a wide screen never shows it to them.
+        var joinMobile = document.getElementById('joinMobileLink');
+        if (joinMobile && data.user && data.user.is_member) joinMobile.style.display = 'none';
         if (data.user) {
           var ml = document.getElementById('membersNavLink');
           var mml = document.getElementById('membersMobileLink');
           if (ml) ml.classList.remove('hidden');
           if (mml) mml.classList.remove('hidden');
         }
-        authArea.classList.remove('hidden');
+        // authArea keeps its `hidden lg:block`: below lg the account button
+        // lives in the opened menu (mobileAuthArea). Unhiding it here put it
+        // in the phone's top bar too and pushed the menu button off screen.
         if (!data.user) {
           authArea.innerHTML = '<a href="/auth/login" style="display:inline-flex;align-items:center;padding:6px 16px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);color:white;font-size:14px;font-weight:500;text-decoration:none;">' + ui.signIn + '</a>';
           mobileAuthArea.innerHTML = '<a href="/auth/login" style="display:flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);color:white;font-size:14px;font-weight:500;text-decoration:none;">' + ui.signIn + '</a>';

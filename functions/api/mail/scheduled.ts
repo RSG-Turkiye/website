@@ -1,4 +1,5 @@
 import type { Env } from '../../_lib/auth';
+import { runWithAudit, appendAudit } from '../../_lib/audit';
 import { getSessionUser, jsonResponse, checkCsrf } from '../../_lib/auth';
 import { validateCompose } from '../../_lib/mail';
 import { validateScheduledAt } from '../../_lib/schedule';
@@ -21,9 +22,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (wantsAll && user.is_admin === 1) {
     const result = await env.DB.prepare(
       `SELECT s.id, s.recipients, s.subject, s.body,
-              s.attachment_ids, s.scheduled_at, u.email AS sender_email
+              s.attachment_ids, s.scheduled_at, s.last_error, u.email AS sender_email
        FROM scheduled_emails s
        JOIN users u ON u.id = s.sender_user_id
+       WHERE s.campaign_id IS NULL
        ORDER BY s.scheduled_at ASC LIMIT 200`
     ).all();
     return jsonResponse({ scheduled: result.results });
@@ -31,9 +33,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const result = await env.DB.prepare(
     `SELECT id, recipients, subject, body,
-            attachment_ids, scheduled_at
+            attachment_ids, scheduled_at, last_error
      FROM scheduled_emails
-     WHERE sender_user_id = ?
+     WHERE sender_user_id = ? AND campaign_id IS NULL
      ORDER BY scheduled_at ASC LIMIT 200`
   ).bind(user.id).all();
 
@@ -43,13 +45,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 /** Knowing an id is not authorisation: the row must belong to this member. */
 async function ownRow(env: Env, id: string, userId: string): Promise<boolean> {
   const row = await env.DB.prepare(
-    'SELECT id FROM scheduled_emails WHERE id = ? AND sender_user_id = ?'
+    // A campaign's letters are changed only as a campaign (campaigns/[id].ts).
+    'SELECT id FROM scheduled_emails WHERE id = ? AND sender_user_id = ? AND campaign_id IS NULL'
   ).bind(id, userId).first<{ id: string }>();
   return row !== null;
 }
 
 export const onRequestPatch: PagesFunction<Env> = async ({ request, env }) => {
-  if (!checkCsrf(request)) return jsonResponse({ error: 'Forbidden', code: 'forbidden' }, 403);
+  if (!checkCsrf(request, env)) return jsonResponse({ error: 'Forbidden', code: 'forbidden' }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Not authenticated', code: 'not_authenticated' }, 401);
   if (user.is_sender !== 1) return jsonResponse({ error: 'Forbidden', code: 'forbidden' }, 403);
@@ -104,10 +107,16 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env }) => {
     }
   }
 
-  await env.DB.prepare(
+  // An edit is a fresh request, so it gets a fresh retry window: the give-up
+  // clock and the count of attempts restart, and the old failure reason goes.
+  // Kept, they would carry the old schedule's clock into the new one -- a row
+  // stamped today and moved to tomorrow was retired at the first tick of
+  // tomorrow without a single new attempt.
+  await runWithAudit(env.DB, [env.DB.prepare(
     `UPDATE scheduled_emails
      SET recipients = ?, subject = ?, body = ?,
-         attachment_ids = ?, scheduled_at = ?, updated_at = ?
+         attachment_ids = ?, scheduled_at = ?, updated_at = ?,
+         attempts = 0, first_tried_at = NULL, last_error = NULL
      WHERE id = ? AND sender_user_id = ?`
   ).bind(
     JSON.stringify(validation.recipients),
@@ -118,13 +127,16 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env }) => {
     Math.floor(Date.now() / 1000),
     body.id,
     user.id,
-  ).run();
+  )], {
+    userId: user.id, action: 'mail.scheduled.update', targetType: 'scheduled_email', targetId: body.id,
+    details: { subject: body.subject.trim(), recipients: validation.recipients.length, at: when.scheduledAt },
+  });
 
   return jsonResponse({ ok: true });
 };
 
 export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
-  if (!checkCsrf(request)) return jsonResponse({ error: 'Forbidden', code: 'forbidden' }, 403);
+  if (!checkCsrf(request, env)) return jsonResponse({ error: 'Forbidden', code: 'forbidden' }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Not authenticated', code: 'not_authenticated' }, 401);
   if (user.is_sender !== 1) return jsonResponse({ error: 'Forbidden', code: 'forbidden' }, 403);
@@ -146,9 +158,11 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
   // Cancelling deletes the row: the queue is transient, and a message
   // cancelled before sending was never sent, so it has no place in the log.
   const res = await env.DB.prepare(
-    'DELETE FROM scheduled_emails WHERE id = ? AND sender_user_id = ?'
+    // A campaign's letters are cancelled as a campaign (campaigns/[id].ts).
+    'DELETE FROM scheduled_emails WHERE id = ? AND sender_user_id = ? AND campaign_id IS NULL'
   ).bind(body.id, user.id).run();
 
   if (res.meta.changes === 0) return jsonResponse({ error: 'Not found', code: 'not_found' }, 404);
+  await appendAudit(env.DB, { userId: user.id, action: 'mail.scheduled.cancel', targetType: 'scheduled_email', targetId: body.id });
   return jsonResponse({ ok: true });
 };

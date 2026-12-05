@@ -9,6 +9,7 @@
 // secret rather than getSessionUser/canManageSymposium. No admin ever calls
 // this directly.
 import type { Env } from '../../../_lib/auth';
+import { runWithAudit } from '../../../_lib/audit';
 import { jsonResponse } from '../../../_lib/auth';
 import { rowsToOverlay, archiveDecision } from '../../../_lib/symposium';
 import type {
@@ -26,7 +27,7 @@ import {
   archivePrTitle,
   archivePrBody,
 } from '../../../_lib/archive';
-import { openContentPR, getFileOnBaseBranch, notifyNewSubmission, prState } from '../../../_lib/github';
+import { openContentPR, getFileOnBaseBranch, notifyMaintainer, prState } from '../../../_lib/github';
 
 // What the SELECT below reads: EditionRow's own columns, plus archived_pr_url
 // and archived_at themselves. The public endpoint and the admin edition
@@ -72,7 +73,7 @@ async function fetchOverlayRows(year: number, env: Env) {
        FROM symposium_speakers WHERE year = ? ORDER BY sort, id`
     ).bind(year).all<SpeakerRow>(),
     env.DB.prepare(
-      `SELECT id, slug, year, title, type, time, end_time, description, speaker_slugs, sort
+      `SELECT id, slug, year, title, type, time, end_time, description, speaker_slugs, day, title_tr, description_tr, sort
        FROM symposium_sessions WHERE year = ? ORDER BY sort, id`
     ).bind(year).all<SessionRow>(),
     env.DB.prepare(
@@ -186,9 +187,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       const prUrl = edition.archived_pr_url!;
       const state = await prState(prUrl, env);
       if (state.kind === 'merged') {
-        await env.DB.prepare(
+        await runWithAudit(env.DB, [env.DB.prepare(
           `UPDATE symposium_edition SET archived_at = ? WHERE year = ?`
-        ).bind(state.mergedAt, edition.year).run();
+        ).bind(state.mergedAt, edition.year)], {
+          userId: null, action: 'symposium.archived', targetType: 'symposium_year', targetId: String(edition.year), details: { pr: prUrl },
+        }, now);
         results.push({ year: edition.year, status: 'already-archived', prUrl });
       } else if (state.kind === 'unmerged') {
         results.push({ year: edition.year, status: 'pr-open', prUrl });
@@ -331,9 +334,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         // endpoint actually needs to record: the edition is retired and the
         // next run's archiveDecision must return 'skip' for it, rather than
         // trying the same no-op PR again forever.
-        await env.DB.prepare(
+        await runWithAudit(env.DB, [env.DB.prepare(
           `UPDATE symposium_edition SET archived_at = ? WHERE year = ?`
-        ).bind(now, edition.year).run();
+        ).bind(now, edition.year)], {
+          userId: null, action: 'symposium.archived', targetType: 'symposium_year', targetId: String(edition.year), details: { pr: null },
+        }, now);
         results.push({ year: edition.year, status: 'archived-no-pr' });
         continue;
       }
@@ -350,7 +355,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       continue;
     }
 
-    // Tell a human, the way the blog flow does. The admin pane now shows
+    // Tell a human. The admin pane now shows
     // this PR too (functions/api/admin/symposium/edition.ts returns
     // archived_pr_url and SymposiumPane.astro renders it as a banner), but
     // only to someone who happens to open that panel -- without a real
@@ -358,7 +363,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // nobody is told about, while the programme is missing from the live
     // site. Never throws, and deliberately awaited after the PR exists but
     // before the UPDATE, so a notification failure cannot cost us the URL.
-    await notifyNewSubmission(
+    await notifyMaintainer(
       `Merge the ${edition.year} symposium archive`,
       `${pr.prUrl}\n\nThe ${edition.year} symposium has ended and its CMS content is ` +
         `not in the repo yet. Until this merges, /schedule, /speakers and /committee ` +
@@ -375,9 +380,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // openContentPR call converges on the same PR (see its own doc comment)
     // and this UPDATE simply runs then instead -- no separate locking needed
     // on top of that.
-    await env.DB.prepare(
+    await runWithAudit(env.DB, [env.DB.prepare(
       `UPDATE symposium_edition SET archived_pr_url = ? WHERE year = ?`
-    ).bind(pr.prUrl, edition.year).run();
+    ).bind(pr.prUrl, edition.year)], {
+      userId: null, action: 'symposium.archive_pr', targetType: 'symposium_year', targetId: String(edition.year), details: { pr: pr.prUrl },
+    }, now);
 
     results.push({ year: edition.year, status: 'archived', prUrl: pr.prUrl });
   }

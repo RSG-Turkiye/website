@@ -3,20 +3,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EntryIndex from '../components/EntryIndex.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/ui';
 import { getCollection } from 'astro:content';
-import { events, groupEvents, yearsSinceFounding } from '../data/events';
+import { pageText } from '../lib/page-text';
+import { groupEvents, yearsSinceFounding } from '../data/events';
+import { loadEvents } from '../lib/get-events';
+import { symposiumCount, symposiumEditions } from '../lib/home-stats';
 
 const lang = getLangFromUrl(Astro.url);
+const events = await loadEvents();
 const nextEvent = groupEvents(events, new Date()).upcoming[0] ?? null;
 const eventsHref = lang === 'tr' ? '/tr/events/' : '/events/';
 const t = useTranslations(lang);
+const tx = await pageText('home', lang);
 const pageTitle = "RSG-Turkiye - Computational Biology Community";
 
 const latestPosts = (await getCollection('blog', ({ id, data }) => id.startsWith('en/') && !data.draft))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 3);
 
-const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.startsWith('en/') && !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
+const webinars = await getCollection('webinars', ({ id, data }) => id.startsWith('en/') && !data.draft);
+const webinarCount = webinars.length;
+const latestWebinar = [...webinars].sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
 ---
 
 <BaseLayout pageTitle={pageTitle}
@@ -40,12 +46,20 @@ const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.star
       <p class="text-white/75 text-lg leading-relaxed mb-8 max-w-xl mx-auto">
         {t('hero.description')}
       </p>
-      <a
-        href="/join/"
-        class="inline-flex items-center px-6 py-3 rounded-md bg-red text-white font-medium text-base hover:bg-red-hover transition-colors no-underline"
-      >
-        {t('hero.joinCommunity')}
-      </a>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a
+          href="/join/#follow"
+          class="inline-flex items-center px-6 py-3 rounded-md border border-white/70 text-white font-medium text-base hover:bg-white/10 transition-colors no-underline"
+        >
+          {t('hero.follow')}
+        </a>
+        <a
+          href="/join/#membership"
+          class="inline-flex items-center px-6 py-3 rounded-md bg-red text-white font-medium text-base hover:bg-red-hover transition-colors no-underline"
+        >
+          {t('hero.apply')}
+        </a>
+      </div>
     </div>
   </section>
 
@@ -65,12 +79,11 @@ const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.star
         </div>
 
         <!-- Stats grid -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { n: `${yearsSinceFounding(new Date())}+`, label: t('stats.years') },
-            { n: '500+', label: t('stats.members') },
-            { n: '80+', label: t('stats.webinars') },
-            { n: '12', label: lang === 'tr' ? 'Sempozyum' : 'Symposiums' },
+            { n: String(yearsSinceFounding(new Date())), label: t('stats.years') },
+            { n: String(symposiumCount(symposiumEditions(), new Date())), label: t('stats.symposiums') },
+            { n: String(webinarCount), label: t('stats.webinars') },
           ].map(({ n, label }) => (
             <div class="text-center p-5 rounded-lg bg-navy-light border border-[#C4CEEA]">
               <span class="block text-3xl font-bold text-navy">{n}</span>
@@ -94,7 +107,7 @@ const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.star
         <!-- Webinar card -->
         <div id="webinarCard" class="bg-navy-light border border-[#C4CEEA] rounded-lg p-6 hover:border-navy-mid transition-colors flex flex-col">
           <span class="inline-block text-xs font-medium px-2.5 py-1 rounded bg-[#FDEAEA] text-red mb-4 self-start">
-            Webinar
+            {tx('webinar_badge')}
           </span>
           {latestWebinar ? (
             <div class="flex-1 flex flex-col">
@@ -123,16 +136,13 @@ const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.star
         <!-- Events card (live calendar) -->
         <div id="eventCard" class="bg-navy-light border border-[#C4CEEA] rounded-lg p-6 hover:border-navy-mid transition-colors flex flex-col">
           <span class="inline-block text-xs font-medium px-2.5 py-1 rounded bg-[#FDEAEA] text-red mb-4 self-start">
-            {lang === 'tr' ? 'Etkinlik' : 'Event'}
+            {tx('event_badge')}
           </span>
           <!--
-            Rendered at build time from src/data/events.ts. The Google
-            Calendar script below replaces it when a key is configured and the
-            calendar has something; until then this is what a visitor sees.
-            It used to be a skeleton that the script turned into "New events
-            coming soon!" whenever PUBLIC_GOOGLE_CALENDAR_API_KEY was unset --
-            which it is in production, so that is what everyone got, a month
-            before the 13th symposium.
+            Rendered at build time from src/content/events/, and nothing replaces
+            it in the browser. A Google Calendar script used to: with no API key in
+            production it replaced the card with "New events coming soon!" on
+            every visit (#123).
           -->
           <div id="calendarCard" class="flex-1 flex flex-col">
             {nextEvent ? (
@@ -156,7 +166,7 @@ const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.star
         <!-- Blog card -->
         <div id="blogCard" class="bg-navy-light border border-[#C4CEEA] rounded-lg p-6 hover:border-navy-mid transition-colors flex flex-col">
           <span class="inline-block text-xs font-medium px-2.5 py-1 rounded bg-[#FDEAEA] text-red mb-4 self-start">
-            Blog
+            {tx('blog_badge')}
           </span>
           {latestPosts[0] ? (
             <div class="flex-1 flex flex-col">
@@ -201,70 +211,7 @@ const latestWebinar = (await getCollection('webinars', ({ id, data }) => id.star
 </BaseLayout>
 
 <script>
-  const CALENDAR_ID = 'itclr7bftj9s33vus9ct47d4v0@group.calendar.google.com';
-  const API_KEY = import.meta.env.PUBLIC_GOOGLE_CALENDAR_API_KEY;
   const isTR = window.location.pathname.startsWith('/tr');
-  const card = document.getElementById('calendarCard')!;
-
-  const SOCIALS = [
-    { label: 'Twitter', url: 'https://twitter.com/rsgturkey' },
-    { label: 'Instagram', url: 'https://instagram.com/rsgturkey' },
-    { label: 'LinkedIn', url: 'https://linkedin.com/company/rsgturkey' },
-  ];
-
-  function emptyState() {
-    const msg = isTR
-      ? 'Yakında yeni etkinlikler planlanıyor!'
-      : 'New events coming soon!';
-    const sub = isTR
-      ? 'Haberdar olmak için bizi takip edin'
-      : 'Follow us to stay updated';
-    const links = SOCIALS.map(s =>
-      `<a href="${s.url}" target="_blank" rel="noopener noreferrer"
-        class="text-xs text-navy-mid hover:text-navy transition-colors no-underline">${s.label}</a>`
-    ).join('<span class="text-gray-500">·</span>');
-
-    card.innerHTML = `
-      <p class="text-sm font-semibold text-navy mb-1">${msg}</p>
-      <p class="text-xs text-gray-500 mb-4">${sub}</p>
-      <div class="flex items-center gap-2 flex-wrap">${links}</div>`;
-  }
-
-  async function loadCalendar() {
-    if (!API_KEY) { emptyState(); return; }
-
-    const now = new Date().toISOString();
-    const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(CALENDAR_ID)}/events?key=${API_KEY}&orderBy=startTime&singleEvents=true&timeMin=${now}&maxResults=2`;
-
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error();
-      const data: any = await res.json();
-      const items: any[] = data.items || [];
-
-      if (items.length === 0) { emptyState(); return; }
-
-      const locale = isTR ? 'tr-TR' : 'en-GB';
-      const html = items.map(ev => {
-        const start = ev.start?.dateTime || ev.start?.date || '';
-        const dateStr = start
-          ? new Date(start).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
-          : '';
-        return `
-          <div class="mb-3 last:mb-0">
-            <p class="text-sm font-semibold text-navy leading-snug">${ev.summary || ''}</p>
-            ${dateStr ? `<p class="text-xs text-gray-500 mt-0.5">${dateStr}</p>` : ''}
-          </div>`;
-      }).join('');
-
-      const allLabel = isTR ? 'Tüm etkinlikler →' : 'All events →';
-      card.innerHTML = `${html}<a href="${isTR ? '/tr' : ''}/events" class="text-sm font-medium text-navy-mid hover:text-navy transition-colors mt-2 inline-block">${allLabel}</a>`;
-    } catch {
-      emptyState();
-    }
-  }
-
-  loadCalendar();
 
   type ApiAnnouncement = {
     id: string;

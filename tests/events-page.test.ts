@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, globSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { events, groupEvents, statusOf, type CommunityEvent } from '../src/data/events';
+import { groupEvents, statusOf, type CommunityEvent } from '../src/data/events';
+import { readEvents } from './lib/events';
 
 /**
  * The events page cannot advertise something that has already happened.
@@ -19,6 +20,7 @@ import { events, groupEvents, statusOf, type CommunityEvent } from '../src/data/
  */
 
 const SRC = new URL('../src/', import.meta.url).pathname;
+const events = readEvents();
 
 test('an event is upcoming until midnight after its last day, and then is not', () => {
   const oneDay: CommunityEvent = {
@@ -43,6 +45,10 @@ test('the events page has not fallen behind the symposium site', () => {
   // status the only way left for it to go stale is downward: the symposium
   // site gains an edition and nobody adds it here. So compare against the
   // editions themselves, which live in the same repository.
+  //
+  // An accepted exception to "no test depends on real content" (A2): a new
+  // symposium edition must be listed here too, and that is the point. The
+  // panel's Etkinlikler editor is how the event is added.
   const EDITIONS = new URL('../symposium_website/src/content/editions/', import.meta.url).pathname;
   const years = globSync('*.md', { cwd: EDITIONS })
     .map((f) => Number(f.replace('.md', '')))
@@ -57,7 +63,7 @@ test('the events page has not fallen behind the symposium site', () => {
   assert.ok(
     newestListed >= newestEdition,
     `The symposium site lists a ${newestEdition} edition and /events stops at ` +
-      `${newestListed}. Add it to src/data/events.ts -- a visitor who lands on ` +
+      `${newestListed}. Add it to src/content/events -- a visitor who lands on ` +
       `/events should not be told the most recent symposium is an older one.`,
   );
 });
@@ -86,7 +92,7 @@ test('the two events pages read the one list rather than carrying their own', ()
     const text = readFileSync(join(SRC, page), 'utf8');
     assert.ok(
       /<EventList\b/.test(text),
-      `${page} should render <EventList>, which reads src/data/events.ts`,
+      `${page} should render <EventList>, which reads src/content/events`,
     );
     assert.ok(
       !/status:\s*["'](upcoming|completed)["']/.test(text),
@@ -108,9 +114,8 @@ test('the homepage event card is rendered, not left to a script that may never r
   // every visitor read "New events coming soon!" -- a month before the 13th
   // symposium, which /events was listing at the same time.
   //
-  // It is now rendered at build time from the same list /events uses. The
-  // script still runs and still wins when a key exists; it just no longer
-  // decides what the page says when it does not.
+  // It is now rendered at build time from the same list /events uses, and
+  // the script is gone (#123): while it ran, it still replaced this card.
   const DIST = new URL('../dist/', import.meta.url).pathname;
   for (const page of ['index.html', 'tr/index.html']) {
     const file = join(DIST, page);
@@ -130,5 +135,14 @@ test('the homepage event card is rendered, not left to a script that may never r
         `${page} does not name the next event (${upcoming.title[lang]})`,
       );
     }
+  }
+});
+
+test('no script replaces the homepage event card in the browser', () => {
+  // With no calendar key in production the script wiped the build-time card
+  // on every visit (#123). The card is the build's to fill, nobody else's.
+  for (const page of ['pages/index.astro', 'pages/tr/index.astro']) {
+    const src = readFileSync(join(SRC, page), 'utf8');
+    assert.doesNotMatch(src, /googleapis\.com\/calendar|getElementById\('calendarCard'\)/, `${page} still rewrites the event card`);
   }
 });

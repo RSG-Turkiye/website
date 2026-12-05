@@ -7,6 +7,7 @@
 // `kind` comes straight from the URL, so it is untrusted: an unknown value
 // is a 404, not a 500 from a query against a table name we made up.
 import type { Env } from '../../../_lib/auth';
+import { runWithAudit } from '../../../_lib/audit';
 import { getSessionUser, jsonResponse, checkCsrf, generateId, canManageSymposium } from '../../../_lib/auth';
 import { KIND_TABLES, rowFromInput, rowToInput, triggerRebuild, conflictingSlug } from '../../../_lib/symposium';
 import type {
@@ -38,7 +39,7 @@ async function resolveYear(env: Env): Promise<number> {
 
 const LIST_COLUMNS: Record<SymposiumKind, string> = {
   speakers: 'id, slug, year, name, position, company, bio, photo, linkedin, sort',
-  sessions: 'id, slug, year, title, type, time, end_time, description, speaker_slugs, sort',
+  sessions: 'id, slug, year, title, type, time, end_time, description, speaker_slugs, day, title_tr, description_tr, sort',
   committee: 'id, year, name, role, role_tr, affiliation, photo, linkedin, teams, sort',
 };
 
@@ -60,9 +61,9 @@ function insertStatement(
     case 'sessions': {
       const r = row as Omit<SessionRow, 'id' | 'sort'>;
       return {
-        sql: `INSERT INTO symposium_sessions (id, slug, year, title, type, time, end_time, description, speaker_slugs, sort)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        values: [id, r.slug, r.year, r.title, r.type, r.time, r.end_time, r.description, r.speaker_slugs, sort],
+        sql: `INSERT INTO symposium_sessions (id, slug, year, title, type, time, end_time, description, speaker_slugs, day, title_tr, description_tr, sort)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        values: [id, r.slug, r.year, r.title, r.type, r.time, r.end_time, r.description, r.speaker_slugs, r.day, r.title_tr, r.description_tr, sort],
       };
     }
     case 'committee': {
@@ -109,7 +110,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }
   const kind = String(params.kind);
   if (!isKnownKind(kind)) return jsonResponse({ error: 'Not found' }, 404);
 
-  if (!checkCsrf(request)) return jsonResponse({ error: 'Forbidden' }, 403);
+  if (!checkCsrf(request, env)) return jsonResponse({ error: 'Forbidden' }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return jsonResponse({ error: 'Not authenticated' }, 401);
   if (!canManageSymposium(user)) return jsonResponse({ error: 'Forbidden' }, 403);
@@ -158,7 +159,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }
   const id = generateId();
 
   const { sql, values } = insertStatement(kind, row, id, sort);
-  await env.DB.prepare(sql).bind(...values).run();
+  await runWithAudit(env.DB, [env.DB.prepare(sql).bind(...values)], {
+    userId: user.id, action: `symposium.${kind}.create`, targetType: kind, targetId: id,
+    details: { year, label: (row as { name?: string; title?: string }).name ?? (row as { title?: string }).title ?? null },
+  });
 
   // The write is already committed at this point. A dead or misconfigured
   // hook must not turn a saved edit into a failed request -- see

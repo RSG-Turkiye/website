@@ -1,0 +1,21 @@
+{
+  "id": "kadirhas-cse",
+  "universityId": "kadirhas",
+  "type": "msc",
+  "name": {
+    "en": "Computational Science and Engineering MSc (interdisciplinary, thesis, English)",
+    "tr": "Hesaplamalı Bilimler ve Mühendislik Yüksek Lisans (Disiplinlerarası, Tezli, İngilizce)"
+  },
+  "institute": {
+    "en": "Graduate School",
+    "tr": "Lisansüstü Eğitim Enstitüsü"
+  },
+  "usualMonths": [
+    "11",
+    "12",
+    "1"
+  ],
+  "announcementUrl": "https://sgs.khas.edu.tr/en/program-list/",
+  "sourceUrl": "https://www.khas.edu.tr/mbg/mbg-lisansustu-programlari/",
+  "checkedAt": "2026-11-18"
+}

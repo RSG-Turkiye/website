@@ -1,4 +1,5 @@
 ---
+import { WEB_ANALYTICS_TOKEN, UNCOUNTED } from '../data/web-analytics';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PodcastStrip from '../components/PodcastStrip.astro';
@@ -26,9 +27,18 @@ interface Props {
   translationExists?: boolean;
   /** 'article' for a blog post; anything else is a page. */
   ogType?: 'website' | 'article';
+  /**
+   * From lg up, the page is exactly one viewport tall: the header stays, the
+   * footer goes, and <main> is a full-height flex column for the page to fill
+   * and scroll inside its own boxes. The admin panel uses it; phones keep the
+   * ordinary page scroll.
+   */
+  fitViewport?: boolean;
+  /** Leave out the podcast bar: the graduate guide, where it covered the apply blocks on phones. */
+  hidePodcast?: boolean;
 }
 
-const { pageTitle, ogType = 'website', description = 'RSG-Turkiye - ISCB Student Council Regional Student Group for computational biology and bioinformatics in Turkiye.', image = '', translationUrl, translationExists } = Astro.props;
+const { pageTitle, ogType = 'website', fitViewport = false, hidePodcast = false, description = 'RSG-Turkiye - ISCB Student Council Regional Student Group for computational biology and bioinformatics in Turkiye.', image = '', translationUrl, translationExists } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -58,6 +68,9 @@ const alternateHref = (path: string) => new URL(path, site).href;
          16 or 32 pixels and the full-size logo cost 377 KB on every first
          visit. public/favicon.svg is Astro's default logo, not ours. -->
     <link rel="icon" type="image/png" href="/logo/favicon-64.png" />
+    <!-- A plain-text summary for AI assistants (see src/lib/llms-txt.ts). Nothing
+         announces /llms.txt by itself; a link is what lets a crawler find it. -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <!-- Not `{pageTitle} | RSG-Turkiye`: every page already puts the brand in
@@ -115,6 +128,11 @@ const alternateHref = (path: string) => new URL(path, site).href;
     <!-- Extra head content (JSON-LD, etc.) injected by individual pages -->
     <slot name="head" />
 
+    <!-- Visit counts, cookieless (src/data/web-analytics.ts) -->
+    {WEB_ANALYTICS_TOKEN && !UNCOUNTED.test(Astro.url.pathname) && (
+      <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })}></script>
+    )}
+
     <!-- Structured Data: Organization -->
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -124,7 +142,7 @@ const alternateHref = (path: string) => new URL(path, site).href;
       "logo": "https://rsg-turkiye.iscbsc.org/logo/rsgturkey_logo.png",
       "description": "ISCB Student Council Regional Student Group for computational biology and bioinformatics in Turkiye.",
       "sameAs": [
-        "https://twitter.com/RSGTurkiye",
+        "https://twitter.com/rsgturkey",
         "https://www.linkedin.com/company/rsgturkey"
       ],
       "memberOf": {
@@ -134,12 +152,12 @@ const alternateHref = (path: string) => new URL(path, site).href;
       }
     })} />
   </head>
-  <body>
+  <body class:list={[fitViewport && 'lg:h-dvh lg:flex lg:flex-col']}>
     <Header />
-    <main class="pt-16">
+    <main class:list={['pt-16', fitViewport && 'lg:flex-1 lg:min-h-0 lg:flex lg:flex-col']}>
       <slot />
     </main>
-    <Footer />
-    <PodcastStrip lang={lang} />
+    {fitViewport ? <div class="lg:hidden"><Footer /></div> : <Footer />}
+    {!hidePodcast && <PodcastStrip lang={lang} />}
   </body>
 </html>

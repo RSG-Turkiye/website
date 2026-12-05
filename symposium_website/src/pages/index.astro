@@ -2,6 +2,7 @@
 // Build time. These pages are rebuilt nightly, so "now" is at worst a day old.
 const now = new Date();
 
+import { HOME_HERO_PHOTO } from "../lib/branding";
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SponsorLogo from "../components/SponsorLogo.astro";
@@ -10,9 +11,10 @@ import EventJsonLd from "../components/EventJsonLd.astro";
 import { useTranslations, useFormat, getLangFromUrl } from "../i18n/ui";
 import { getSponsorsByEdition } from "../data/sponsors";
 import { getCurrentEdition, getPastEditions } from "../lib/editions-content";
-import { hasHappened, locationFor, titleFor, subtitleFor, symposiumsHeld , nextEditionHint, ordinalLabel } from "../lib/editions";
+import { hasHappened, locationFor, titleFor, subtitleFor, symposiumsHeld , nextEditionHint, ordinalLabel, dateFor } from "../lib/editions";
 import { getCurrentContent, withOverlayContent } from "../lib/content";
 import AnnouncementBanner from "../components/AnnouncementBanner.astro";
+import CertificatesBand from "../components/CertificatesBand.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -42,20 +44,26 @@ const nextUp = nextEditionHint((await getCollection("editions")).map((e) => e.da
 // first one is added. Who has sponsored before is on /sponsors, labelled.
 const currentSponsors = getSponsorsByEdition(upcoming?.data.year ?? new Date().getFullYear());
 const effectiveEdition = upcoming ? withOverlayContent(upcoming.data, upcomingContent) : null;
+// Null unless this edition has guidelines written for it, which is what
+// decides whether the hero offers a link to them. Same rule as the nav item.
+const guidelinesHref = upcoming && (await getCollection("guidelines")).some((g) => g.data.year === upcoming.data.year)
+  ? `${prefix}/abstracts/`
+  : null;
 const heading = upcoming ? titleFor(upcoming.data, lang) : "";
 const theme = upcoming ? subtitleFor(upcoming.data, lang) : "";
 const place = effectiveEdition ? locationFor(effectiveEdition, now, lang) : { kind: "hidden" as const };
 const startsAt = upcoming?.data.startDate?.toISOString() ?? "";
 
-const BANNER =
-  "https://res.cloudinary.com/dyuf14ra5/image/upload/f_auto,q_auto,c_limit,w_1600/v1774606559/rsgturkey/symposium/2021/05/RSG_symposium_banner-scaled.jpg";
+const BANNER = HOME_HERO_PHOTO;
+// og:image has to be absolute; the background can stay relative.
+const BANNER_ABSOLUTE = new URL(HOME_HERO_PHOTO, Astro.site).href;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <BaseLayout
   pageTitle={t("nav.home")}
-  image={BANNER}
+  image={BANNER_ABSOLUTE}
 >
   {effectiveEdition && <EventJsonLd edition={effectiveEdition} url={canonical} lang={lang} finished={finished} speakers={upcomingContent?.speakers ?? []} />}
   <AnnouncementBanner announcements={upcomingContent?.announcements ?? []} />
@@ -73,9 +81,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           <h1 class="text-4xl sm:text-5xl font-bold leading-tight">{heading}</h1>
           {theme && <p class="text-lg text-white/80 leading-relaxed">{theme}</p>}
           <p class="text-white/90 font-medium">
-            {upcoming.data.startDate?.toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", {
-              day: "numeric", month: "long", year: "numeric",
-            })}
+            {/* dateFor, not a format of startDate alone. Formatting the start
+                date made every multi-day edition read as a single day here,
+                on the most visited page, while /editions, /about and /venue
+                printed the real span from the same file. The hand-written
+                string is the one place a range is expressed. */}
+            {dateFor(upcoming.data, lang)}
             {place.kind === "full" && ` · ${place.venue}, ${place.city}`}
             {place.kind === "withheld" && ` · ${place.city} · ${t("venue.tba")}`}
             {place.kind === "city-only" && ` · ${place.city}`}
@@ -120,7 +131,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
               )}
             </Fragment>
           ) : (
-            <EditionCta edition={effectiveEdition!} lang={lang} />
+            <EditionCta edition={effectiveEdition!} lang={lang} guidelinesHref={guidelinesHref} />
           )}
         </Fragment>
       ) : (
@@ -134,6 +145,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       )}
     </div>
   </section>
+
+  <CertificatesBand lang={lang} />
 
   <!-- ── About ─────────────────────────────────────────────────── -->
   <section id="about" class="max-w-7xl mx-auto px-6 py-20">

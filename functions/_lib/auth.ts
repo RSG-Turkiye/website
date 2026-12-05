@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  /** "1" only in local development (.dev.vars): checkCsrf then also accepts localhost and *.pages.dev pages. */
+  ALLOW_DEV_ORIGINS?: string;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
   SESSION_SECRET: string;
@@ -16,6 +18,34 @@ export interface Env {
    * see functions/api/admin/symposium/archive.ts, gated the same way
    * MAIL_SYNC_SECRET gates /api/mail/dispatch. */
   SYMPOSIUM_ARCHIVE_SECRET: string;
+  /** 32 random bytes, base64. Encrypts platform tokens in D1 -- see token-vault.ts. */
+  TOKEN_ENC_KEY?: string;
+  /** The Gmail account the site sends from, when RSG_MAIL_FROM is a send-as alias of it. Defaults to RSG_MAIL_FROM. */
+  GMAIL_ACCOUNT?: string;
+  /** Instagram app (Meta dashboard, Instagram > API setup with Instagram login). Both are Pages secrets. */
+  INSTAGRAM_APP_ID?: string;
+  INSTAGRAM_APP_SECRET?: string;
+  /** LinkedIn app (developer.linkedin.com, Community Management API). Pages secrets. */
+  LINKEDIN_CLIENT_ID?: string;
+  LINKEDIN_CLIENT_SECRET?: string;
+  /** The Page's public vanity name (linkedin.com/company/<this>); a [vars] entry. */
+  LINKEDIN_ORGANIZATION?: string;
+  /** Buffer API key (Settings > API in Buffer, owner account), a Pages secret. LinkedIn and X can post through it. */
+  BUFFER_API_KEY?: string;
+  /** The day that key expires, "YYYY-MM-DD" (Buffer shows it next to the key); a [vars] entry, changed with each new key. */
+  BUFFER_KEY_EXPIRES?: string;
+  /** X app (console.x.com, OAuth 2.0, confidential client). Pages secrets. */
+  X_CLIENT_ID?: string;
+  X_CLIENT_SECRET?: string;
+  /** The Pages static-asset binding. The CMS reads the build-time
+   * /cms-index.json through it; absent in node tests. */
+  ASSETS?: Fetcher;
+  /** The graduate guide's service-account key (JSON) and its Form's response Sheet
+   * (functions/_lib/google-sa.ts, sheet-import.ts). Set by a maintainer. */
+  GOOGLE_SA_KEY?: string;
+  GUIDE_SHEET_ID?: string;
+  /** Private R2 bucket for the guide's nightly backups (functions/_lib/guide-backup.ts). */
+  GUIDE_BACKUPS?: R2Bucket;
 }
 
 export interface User {
@@ -28,6 +58,8 @@ export interface User {
   is_writer: number;
   is_sender: number;
   is_symposium: number;
+  is_social: number;
+  is_social_publisher: number;
   created_at: number;
   last_login: number;
 }
@@ -45,7 +77,7 @@ export interface Profile {
 }
 
 const SESSION_COOKIE = 'rsg_session';
-const SESSION_DURATION = 60 * 60 * 24 * 30; // 30 days in seconds
+export const SESSION_DURATION = 60 * 60 * 24 * 30; // 30 days in seconds
 
 export function generateId(): string {
   return crypto.randomUUID();
@@ -58,6 +90,26 @@ export function sessionCookie(token: string, expires: Date): string {
 export function clearSessionCookie(): string {
   return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 }
+
+/**
+ * A readable companion to the session cookie, which pages cannot see because
+ * it is HttpOnly. It says only "there may be a session", never whose: the
+ * header uses it to skip /api/me for visitors who are not signed in, so their
+ * page views make no request and show Join and Sign in at once. Every
+ * decision that matters still reads the real session on the server.
+ */
+export const SIGNED_IN_MARKER = 'rsg_signed_in';
+
+export function signedInMarker(expires: Date): string {
+  return `${SIGNED_IN_MARKER}=1; Path=/; Secure; SameSite=Lax; Expires=${expires.toUTCString()}`;
+}
+
+export function clearSignedInMarker(): string {
+  return `${SIGNED_IN_MARKER}=; Path=/; Secure; SameSite=Lax; Max-Age=0`;
+}
+
+export const hasSignedInMarker = (request: Request): boolean =>
+  new RegExp(`(?:^|;\\s*)${SIGNED_IN_MARKER}=1(?:;|$)`).test(request.headers.get('Cookie') ?? '');
 
 export async function getSessionUser(request: Request, env: Env): Promise<User | null> {
   const cookie = request.headers.get('Cookie') || '';
@@ -140,15 +192,47 @@ export function canManageSymposium(user: Pick<User, 'is_admin' | 'is_symposium'>
   return user.is_admin === 1 || user.is_symposium === 1;
 }
 
+/**
+ * Social media roles. A publisher is always an editor as well, even if
+ * is_social was never set on the row: publish is the larger permission and
+ * must not depend on the smaller flag having been set in the same request.
+ */
+export function canSocialEdit(user: Pick<User, 'is_admin' | 'is_social' | 'is_social_publisher'>): boolean {
+  return user.is_admin === 1 || user.is_social === 1 || user.is_social_publisher === 1;
+}
+
+export function canSocialPublish(user: Pick<User, 'is_admin' | 'is_social_publisher'>): boolean {
+  return user.is_admin === 1 || user.is_social_publisher === 1;
+}
+
+/**
+ * Anyone with a pane in /admin. Used by endpoints every panel user needs, like the status banner.
+ * `extra`: rights the is_* columns do not carry, namely edit rights in a
+ * content group (no column; see cms-access.ts canOpenAdminPanel).
+ */
+export function canSeeAdminPanel(
+  user: Pick<User, 'is_admin' | 'is_announcer' | 'is_symposium' | 'is_social' | 'is_social_publisher' | 'is_sender'>,
+  extra = false,
+): boolean {
+  return extra || user.is_admin === 1 || user.is_announcer === 1 || user.is_sender === 1 || user.is_symposium === 1 || canSocialEdit(user);
+}
+
 const ALLOWED_ORIGINS = new Set([
   'https://rsg-turkiye.iscbsc.org',
 ]);
 
-export function checkCsrf(request: Request): boolean {
-  // Allow same-origin requests (no Origin header means same-origin in most browsers)
+/**
+ * Whether a state-changing request may come from where its Origin says.
+ * Allowed: no Origin (same-origin in most browsers), the request's own
+ * origin (the page and the API on one host, as in a local preview), and the
+ * site. A localhost or *.pages.dev page calling another host is allowed only
+ * where ALLOW_DEV_ORIGINS is "1": set it in .dev.vars for local work, never
+ * in production, where any *.pages.dev site (anyone's) would otherwise pass.
+ */
+export function checkCsrf(request: Request, env: Pick<Env, 'ALLOW_DEV_ORIGINS'>): boolean {
   const origin = request.headers.get('Origin');
   if (!origin) return true;
-  // Allow localhost/preview URLs during development
-  if (origin.startsWith('http://localhost') || origin.endsWith('.pages.dev')) return true;
+  if (origin === new URL(request.url).origin) return true;
+  if (env.ALLOW_DEV_ORIGINS === '1' && (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) || /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.pages\.dev$/.test(origin))) return true;
   return ALLOWED_ORIGINS.has(origin);
 }

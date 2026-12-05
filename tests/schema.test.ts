@@ -113,3 +113,62 @@ test('the tables the mail queue depends on carry the columns it reads', () => {
   }
   db.close();
 });
+
+test('the per-minute dispatch_runs lookups use an index, not a table scan', () => {
+  // The DM poll's pacing query ran every minute as a full scan and used up
+  // the free plan's 5M daily row reads on 2026-10-18, blocking all of D1.
+  const db = freshDatabase();
+  const queries = [
+    `SELECT MAX(started_at) AS at FROM dispatch_runs WHERE kind = 'social_dm'`,
+    `SELECT (SELECT MAX(started_at) FROM dispatch_runs WHERE kind = 'mail') AS mail,
+            (SELECT MAX(started_at) FROM dispatch_runs WHERE kind = 'social') AS social`,
+  ];
+  for (const q of queries) {
+    const plan = (db.prepare(`EXPLAIN QUERY PLAN ${q}`).all() as { detail: string }[]).map((r) => r.detail);
+    assert.ok(plan.every((d) => !/^SCAN dispatch_runs/.test(d)), `scans dispatch_runs: ${plan.join(' / ')}`);
+    assert.ok(plan.some((d) => d.includes('idx_dispatch_runs_kind_started')), `no kind index: ${plan.join(' / ')}`);
+  }
+  db.close();
+});
+
+test('queries on tables that are never pruned look rows up by index', () => {
+  // Each runs on a cron tick, so a scan here costs its table's size every minute.
+  const db = freshDatabase();
+  const queries: [string, string][] = [
+    ['SELECT recipient_email FROM sent_emails WHERE scheduled_id = ?', 'idx_sent_emails_scheduled'],
+    [`SELECT * FROM social_dm_threads WHERE platform = 'instagram' AND last_inbound_at > ?`, 'social_dm_threads_inbound'],
+    ['DELETE FROM social_dm_digest_log WHERE sent_at < ?', 'social_dm_digest_log_sent'],
+  ];
+  for (const [q, index] of queries) {
+    const plan = (db.prepare(`EXPLAIN QUERY PLAN ${q}`).all(1) as { detail: string }[]).map((r) => r.detail);
+    assert.ok(plan.some((d) => d.includes(index)), `${q} does not use ${index}: ${plan.join(' / ')}`);
+  }
+  db.close();
+});
+
+test('agent limit queries look rows up by index', () => {
+  // The counter prune runs nightly; the counter read and the token lookup run on every agent request.
+  // agent_counters is WITHOUT ROWID: its primary key is the table, so a key lookup is a SEARCH of the table itself.
+  const db = freshDatabase();
+  const queries: [string, RegExp][] = [
+    ['DELETE FROM agent_counters WHERE bucket < ?', /SEARCH agent_counters USING PRIMARY KEY/],
+    ['SELECT * FROM agent_counters WHERE bucket = ?1 OR (bucket >= ?2 AND bucket < ?3)', /agent_counters USING PRIMARY KEY/],
+    ['SELECT COALESCE(SUM(general + reserve), 0) FROM agent_counters WHERE bucket >= ?1 AND bucket < ?2', /agent_counters USING PRIMARY KEY/],
+    ['SELECT * FROM agent_tokens WHERE token_hash = ?', /sqlite_autoindex_agent_tokens_\d/],
+  ];
+  for (const [q, index] of queries) {
+    const plan = (db.prepare(`EXPLAIN QUERY PLAN ${q}`).all(1) as { detail: string }[]).map((r) => r.detail);
+    assert.ok(plan.every((d) => !/^SCAN /.test(d)), `${q} scans: ${plan.join(' / ')}`);
+    assert.ok(plan.some((d) => index.test(d)), `${q} does not use ${index}: ${plan.join(' / ')}`);
+  }
+  db.close();
+});
+
+test('usage_state is a single row looked up by its key', () => {
+  const db = freshDatabase();
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM usage_state').get() as { n: number }).n, 1);
+  const plan = (db.prepare('EXPLAIN QUERY PLAN SELECT * FROM usage_state WHERE id = 1').all() as { detail: string }[]).map((r) => r.detail);
+  assert.ok(plan.every((d) => !/^SCAN /.test(d)), plan.join(' / '));
+  assert.throws(() => db.prepare('INSERT INTO usage_state (id) VALUES (2)').run());
+  db.close();
+});
