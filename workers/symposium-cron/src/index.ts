@@ -19,6 +19,9 @@ export interface Env {
   GUIDE_TOPICS_URL: string;
   GUIDE_WATCH_URL: string;
   GUIDE_BACKUP_URL: string;
+  /** Where the night's result goes (functions/api/admin/nightly-report.ts), so
+   * the admin banner can say a job failed; same secret as archive. */
+  NIGHTLY_REPORT_URL: string;
 }
 
 /**
@@ -41,11 +44,12 @@ export interface Env {
 export default {
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
-      tick(env).then((result) => {
-        // A scheduled Worker's only failure signal is its invocation status.
-        // `tick` has already run both calls by the time it resolves, so
-        // reporting here still lets a failing archive and a failing rebuild
-        // both be logged before either is raised.
+      tick(env).then(async (result) => {
+        // The invocation status alone was the only failure signal, and nobody
+        // opens Cloudflare to look at it (#115). The site is told first, so
+        // the admin banner says which job failed; then the invocation fails
+        // as before, which Workers Logs keeps.
+        await report(env, result);
         if (failed(result)) throw new Error(summarise(result));
       }),
     );
@@ -122,6 +126,30 @@ async function tick(env: Env): Promise<Tick> {
   // stop the other being reported, and the two callers differ on what to do
   // about it -- see `scheduled` and `fetch`.
   return { archive, purge, auditPrune, socialReminders, socialRefresh, guideImport, guideTopics, guideWatch, guideBackup, rebuild, websiteRebuild };
+}
+
+/** Job labels as the banner shows them; the order of the night. */
+const LABELS: Record<keyof Tick, string> = {
+  archive: 'archive', purge: 'certificate purge', auditPrune: 'audit prune',
+  socialReminders: 'social reminders', socialRefresh: 'social token refresh',
+  guideImport: 'guide import', guideTopics: 'guide topics', guideWatch: 'guide watch', guideBackup: 'guide backup',
+  rebuild: 'symposium rebuild', websiteRebuild: 'website rebuild',
+};
+
+/** Never throws: a report that cannot be delivered must not hide the night's own result. */
+async function report(env: Env, t: Tick): Promise<void> {
+  if (!env.NIGHTLY_REPORT_URL) return;
+  const failedJobs = (Object.keys(LABELS) as (keyof Tick)[]).filter((k) => t[k].startsWith('ERROR')).map((k) => LABELS[k]);
+  try {
+    const res = await fetch(env.NIGHTLY_REPORT_URL, {
+      method: 'POST',
+      headers: { 'X-Archive-Secret': env.SYMPOSIUM_ARCHIVE_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ failed: failedJobs }),
+    });
+    console.log(`nightly report ${res.status}`);
+  } catch (err) {
+    console.log(`nightly report threw: ${String(err).slice(0, 300)}`);
+  }
 }
 
 function failed(t: Tick): boolean {

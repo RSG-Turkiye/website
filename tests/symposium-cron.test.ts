@@ -91,3 +91,42 @@ test('a failing guide job is reported but stops nothing', async () => {
     assert.ok(f.calls.includes(ENV.WEBSITE_DEPLOY_HOOK), 'the rebuilds still run');
   } finally { f.restore(); }
 });
+
+// --- the night's result reaches the admin banner (#115) ----------------------
+
+function stubFetchCapture(fail: string | null = null) {
+  const bodies = new Map<string, string>();
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (init?.body) bodies.set(url, String(init.body));
+    if (url === fail) return new Response('down', { status: 500 });
+    return new Response('{"ok":true}', { status: 200 });
+  }) as typeof fetch;
+  return { bodies, restore: () => { globalThis.fetch = original; } };
+}
+
+async function runScheduled(env: unknown): Promise<unknown> {
+  let pending: Promise<unknown> = Promise.resolve();
+  await worker.scheduled({} as never, env as never, { waitUntil: (p: Promise<unknown>) => { pending = p; } } as never);
+  return pending.then(() => null, (e) => e);
+}
+
+test('the scheduled tick reports which jobs failed, by name, before failing', async () => {
+  const env = { ...ENV, NIGHTLY_REPORT_URL: 'https://main/nightly-report' };
+  const f = stubFetchCapture(ENV.GUIDE_BACKUP_URL);
+  try {
+    const err = await runScheduled(env);
+    assert.ok(err instanceof Error, 'the invocation still fails');
+    assert.deepEqual(JSON.parse(f.bodies.get(env.NIGHTLY_REPORT_URL)!), { failed: ['guide backup'] });
+  } finally { f.restore(); }
+});
+
+test('a clean night reports no failures', async () => {
+  const env = { ...ENV, NIGHTLY_REPORT_URL: 'https://main/nightly-report' };
+  const f = stubFetchCapture();
+  try {
+    assert.equal(await runScheduled(env), null);
+    assert.deepEqual(JSON.parse(f.bodies.get(env.NIGHTLY_REPORT_URL)!), { failed: [] });
+  } finally { f.restore(); }
+});

@@ -26,6 +26,7 @@ const EXEMPT: Record<string, string> = {
   'functions/api/guide/labs.ts': 'guide-db.ts writes the guide.lab.* rows in the same batch as the change',
   'functions/api/admin/guide/import.ts': 'guide-import.ts writes the guide.import row',
   'functions/api/guide/import.ts': 'guide-import.ts writes the guide.import row, with the approver as user',
+  'functions/api/admin/nightly-report.ts': 'the nightly Worker reporting its own result; not an action a person takes',
 };
 
 function files(dir: string): string[] {

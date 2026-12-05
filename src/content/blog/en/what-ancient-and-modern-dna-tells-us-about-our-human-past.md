@@ -1,7 +1,7 @@
 ---
 title: What ancient and modern DNA tells us about our human past?
 pubDate: 2018-12-01
-description: "Title: What ancient and modern DNA tells us about our human past? Presenter: Dr. Stephan Schiffels from Max Planck Institute for the Science of Human History Date: December 12, 2018 Language: English Abstract: Our human past leaves traces in our genomes, via population size changes, admixture events and migration patterns. Via genetic analyses, we can therefore"
+description: "A webinar by Dr. Stephan Schiffels (Max Planck Institute), 12 December 2018: what ancient and modern DNA tell us about our human past."
 author: RSG Turkiye
 category: general
 tags: []

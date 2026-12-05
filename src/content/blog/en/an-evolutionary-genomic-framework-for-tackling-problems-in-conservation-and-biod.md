@@ -1,7 +1,7 @@
 ---
 title: An evolutionary genomic framework for tackling problems in conservation and biodiversity.
 pubDate: 2018-03-31
-description: "Title: An evolutionary genomic framework for tackling problems in conservation and biodiversity. Presenter: Asst. Prof. İsmail K. Sağlam from Hacettepe University Date: April 16, 2018 Language: English Abstract: Today, the fıeld of conservation biology has risen to the forefront of scientific endeavors as only with a successful translation of conservation science to conservation practices can we"
+description: "A webinar by İsmail K. Sağlam (Hacettepe University), 16 April 2018: an evolutionary genomic framework for problems in conservation and biodiversity."
 author: RSG Turkiye
 category: general
 tags: []
