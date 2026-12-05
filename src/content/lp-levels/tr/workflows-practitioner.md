@@ -1,0 +1,48 @@
+---
+domain: "workflows"
+level: "practitioner"
+orientation: "Bir hattı çalıştırabiliyorsunuz; şimdi hatları değiştirip yazacaksınız. Bu seviye farklı bilgisayarlar için yapılandırmayı ve profilleri, yazılım için konteynerleri, nf-core araçlarını ve testi kapsar: RSG-Türkiye hackathon'larında nf-core hatları üzerinde kullanılan beceriler."
+prerequisites:
+  - "Hello Nextflow'u bitirdiniz ya da bir nf-core hattı çalıştırdınız"
+  - "Temel Git: clone, commit, push"
+sections:
+  - type: foundations
+    resources:
+      - id: "nextflow-configuration-and-profiles-1586b6"
+        title: "Nextflow configuration and profiles"
+        description: "Aynı hattın kodu değiştirmeden, yalnızca yapılandırmayla hem dizüstünde hem farklı zamanlayıcılı bir kümede nasıl çalıştığı. En çok dokunacağınız kısım profiller."
+        tag: "Reading"
+        url: "https://www.nextflow.io/docs/latest/config.html"
+      - id: "docker-get-started-66022e"
+        title: "Docker: Get started"
+        description: "Konteynerler bir aracı ihtiyacı olan her şeyle birlikte paketler; \"bende çalışıyordu\" sorunu ortadan kalkar. Temelleri burada öğrenin; hatlar konteynerleri sizin yerinize indirir."
+        tag: "Tutorial"
+        url: "https://docs.docker.com/get-started/"
+      - id: "apptainer-user-guide-8698c6"
+        title: "Apptainer user guide"
+        description: "Üniversite kümeleri genellikle Docker'a izin vermez ama Apptainer'a (eski adıyla Singularity) verir. Aynı konteynerleri yönetici hakkı olmadan nasıl çalıştırdığını okuyun."
+        tag: "Reading"
+        url: "https://apptainer.org/docs/user/latest/"
+  - type: toolkit
+    resources:
+      - id: "hello-nf-core-official-training-4963ff"
+        title: "Hello nf-core (official training)"
+        description: "Hello Nextflow'un devamı: bir nf-core hattını çalıştırın, yapısını anlayın ve nf-core şablonuyla bir hat oluşturup uyarlayın."
+        tag: "Tutorial"
+        url: "https://training.nextflow.io/latest/hello_nf-core/"
+      - id: "nf-core-tools-f8d73b"
+        title: "nf-core tools"
+        description: "Hat oluşturmak, ortak modülleri kurmak ve pull request açmadan önce kodunuzu topluluk standartlarına göre denetlemek için komut satırı aracı."
+        tag: "Tool"
+        url: "https://nf-co.re/docs/nf-core-tools"
+      - id: "nf-test-11a6c2"
+        title: "nf-test"
+        description: "Nextflow süreçleri ve hatları için testler. nf-core katkılarda bunları istiyor; bir test yazmak, bir modülün gerçekte ne yaptığını anlamanın en hızlı yolu."
+        tag: "Tool"
+        url: "https://www.nf-test.com/"
+      - id: "nf-core-scdownstream-4d39d5"
+        title: "nf-core/scdownstream"
+        description: "RSG-Türkiye üyelerinin 2025 nf-core hackathon'unda katkı verdiği bir tek hücre hattı. İlk bir katkının neye benzediğini görmek için issue'larını ve modüllerini inceleyin."
+        tag: "Pipeline"
+        url: "https://nf-co.re/scdownstream"
+---
