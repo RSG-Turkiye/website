@@ -1,0 +1,48 @@
+---
+domain: "workflows"
+level: "practitioner"
+orientation: "You can run a pipeline; now you change and build them. This level covers configuration and profiles for different computers, containers for software, nf-core's tooling and testing, the skills RSG-Türkiye's hackathons have used on nf-core pipelines."
+prerequisites:
+  - "You have finished Hello Nextflow or run an nf-core pipeline"
+  - "Basic Git: clone, commit, push"
+sections:
+  - type: foundations
+    resources:
+      - id: "nextflow-configuration-and-profiles-1586b6"
+        title: "Nextflow configuration and profiles"
+        description: "How the same pipeline runs on your laptop and on a cluster with a different scheduler, by changing configuration rather than code. Profiles are what you will touch most."
+        tag: "Reading"
+        url: "https://www.nextflow.io/docs/latest/config.html"
+      - id: "docker-get-started-66022e"
+        title: "Docker: Get started"
+        description: "Containers package a tool with everything it needs, so \"it works on my machine\" stops being a problem. Learn the basics here; pipelines then pull containers for you."
+        tag: "Tutorial"
+        url: "https://docs.docker.com/get-started/"
+      - id: "apptainer-user-guide-8698c6"
+        title: "Apptainer user guide"
+        description: "University clusters usually forbid Docker but allow Apptainer (formerly Singularity). Read how it runs the same containers without administrator rights."
+        tag: "Reading"
+        url: "https://apptainer.org/docs/user/latest/"
+  - type: toolkit
+    resources:
+      - id: "hello-nf-core-official-training-4963ff"
+        title: "Hello nf-core (official training)"
+        description: "Builds on Hello Nextflow: run an nf-core pipeline, understand its structure, and create and adapt one with the nf-core template."
+        tag: "Tutorial"
+        url: "https://training.nextflow.io/latest/hello_nf-core/"
+      - id: "nf-core-tools-f8d73b"
+        title: "nf-core tools"
+        description: "The command-line companion for creating pipelines, installing shared modules and linting your code against the community standards before you open a pull request."
+        tag: "Tool"
+        url: "https://nf-co.re/docs/nf-core-tools"
+      - id: "nf-test-11a6c2"
+        title: "nf-test"
+        description: "Tests for Nextflow processes and pipelines. nf-core asks for them in contributions; writing one is the fastest way to understand what a module really does."
+        tag: "Tool"
+        url: "https://www.nf-test.com/"
+      - id: "nf-core-scdownstream-4d39d5"
+        title: "nf-core/scdownstream"
+        description: "A single-cell pipeline RSG-Türkiye members contributed to at the 2025 nf-core hackathon. Read its issues and modules to see what a first contribution looks like."
+        tag: "Pipeline"
+        url: "https://nf-co.re/scdownstream"
+---
