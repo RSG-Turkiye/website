@@ -1,7 +1,7 @@
 ---
 title: Bütünleştirici Tek Hücre ve Toplu Sıralama Kullanan Kanser Biyobelirteçleri
 pubDate: 2018-10-15
-description: "Başlık: Cancer Biomarkers Using Integrative Single Cell and Bulk Sequencing Sunucu: Akdeş Sevim Harmancı Tarih: 23 Ekim, 2018 Dil: İngilizce Özet: Kanser genomik ve epigenomik değişikliklerin bir hastalığıdır. Tek nükleotid değişiklikleri, kopya sayısı varyasyonları (CNV), kromozomal yeniden düzenlemeler ve DNA metilasyonundaki modifikasyonlar birlikte bir tümör oluşumunu tetikler. Kanser araştırmalarındaki bütünleştirici ‘omik’ yaklaşımlar, tümör biyolojisinin daha"
+description: "Akdeş Sevim Harmancı'nın 23 Ekim 2018 webinarı: tek hücre ve toplu dizileme verilerini birleştirerek kanser biyobelirteçleri bulmak."
 author: RSG Turkiye
 category: general
 tags: []

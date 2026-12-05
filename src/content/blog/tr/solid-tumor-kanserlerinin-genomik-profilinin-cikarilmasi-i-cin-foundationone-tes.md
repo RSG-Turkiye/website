@@ -1,7 +1,7 @@
 ---
 title: Solid Tümör Kanserlerinin Genomik Profilinin Çıkarılması İçin FoundationOne® Testi
 pubDate: 2018-10-01
-description: "Başlık: Solid Tümör Kanserlerinin Genomik Profilinin Çıkarılması İçin FoundationOne® Testi Sunucu: Dr. Abdullah Karaman,  University Hospital Zurich Tarih: 5 Ekim, 2018 Dil: İngilizce Özet: Kapsamlı genomik tümör profili oluşturma, modern kanser teşhisi ve tedavisinde hassas tıbbın temelidir. Kanser genomlarının profilini çıkarma ve bireysel tümörlerdeki sürücü mutasyonları belirleme olanağı, onkologların kanseri teşhis etme, tedavilere karar verme ve"
+description: "Dr. Abdullah Karaman'ın (University Hospital Zurich) 5 Ekim 2018 webinarı: solid tümörlerin genomik profilini çıkaran FoundationOne® testi."
 author: RSG Turkiye
 category: general
 tags: []
