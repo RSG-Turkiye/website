@@ -67,7 +67,7 @@ function initials(name: string) {
           <div>
             <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">Süz</p>
             <label class="flex items-center gap-2 text-sm text-gray-600 mb-3 cursor-pointer">
-              <input type="checkbox" id="videoOnly" class="accent-red" />
+              <input type="checkbox" id="videoOnly" class="accent-red" checked />
               <span>Yalnızca kaydı olanlar ({videoCount})</span>
             </label>
             <select
@@ -126,6 +126,10 @@ function initials(name: string) {
           <!-- Pagination controls -->
           <div id="pagination" class="mt-8 flex items-center justify-between gap-2 flex-wrap"></div>
           <p id="noResults" class="hidden text-sm text-gray-500 py-4">Aramanızla eşleşen webinar bulunamadı.</p>
+          <p id="hiddenUnrecorded" class="hidden text-sm text-gray-500 py-4">
+            Kaydı olmadığı için gizlenen <span id="hiddenUnrecordedCount"></span> webinar aramanızla eşleşiyor.
+            <button type="button" id="showUnrecorded" class="text-navy-mid underline hover:text-navy">Onları da göster</button>
+          </p>
         </div>
 
         <!-- Sidebar -->
@@ -265,6 +269,8 @@ function initials(name: string) {
   const searchInput = document.getElementById('searchWebinars') as HTMLInputElement;
   const paginationEl = document.getElementById('pagination')!;
   const noResults = document.getElementById('noResults')!;
+  const hiddenUnrecorded = document.getElementById('hiddenUnrecorded')!;
+  const hiddenUnrecordedCount = document.getElementById('hiddenUnrecordedCount')!;
 
   function setPageInUrl(page: number) {
     const url = new URL(window.location.href);
@@ -303,6 +309,15 @@ function initials(name: string) {
     filtered.slice(start, start + PER_PAGE).forEach(item => item.style.display = '');
 
     noResults.classList.toggle('hidden', filtered.length > 0);
+    // With "only with a recording" ticked, a search for an older talk can come
+    // up empty although the talk is listed. Say how many are hidden, on the
+    // last page only, and offer to show them.
+    const hidden = state.videoOnly ? allItems().filter((item) => matches(facts(item), { ...state, videoOnly: false })).length - filtered.length : 0;
+    const onLastPage = currentPage === totalPages;
+    const hint = hidden > 0 && onLastPage && Boolean(state.term.trim() || state.year);
+    hiddenUnrecorded.classList.toggle('hidden', !hint);
+    if (hint) noResults.classList.add('hidden');
+    hiddenUnrecordedCount.textContent = String(hidden);
     setPageInUrl(currentPage);
     renderPagination(totalPages);
   }
@@ -344,5 +359,6 @@ function initials(name: string) {
     refilter(true);
   });
   videoBox.addEventListener('change', () => { state.videoOnly = videoBox.checked; refilter(true); });
+  document.getElementById('showUnrecorded')!.addEventListener('click', () => { videoBox.checked = false; state.videoOnly = false; refilter(true); });
   yearSelect.addEventListener('change', () => { state.year = yearSelect.value || null; refilter(true); });
 </script>

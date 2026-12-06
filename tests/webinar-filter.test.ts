@@ -24,19 +24,24 @@ test('an empty filter shows everything; search reads title, speaker and descript
 
 test('the state comes from the address, and old #2025 links still pick a year', () => {
   assert.deepEqual(stateFromUrl(new URL('https://example.org/webinars/?video=1&year=2023')), { term: '', year: '2023', videoOnly: true });
-  assert.deepEqual(stateFromUrl(new URL('https://example.org/webinars/#2021')), { term: '', year: '2021', videoOnly: false });
-  assert.deepEqual(stateFromUrl(new URL('https://example.org/webinars/?year=abc&video=yes')), { term: '', year: null, videoOnly: false });
+  assert.deepEqual(stateFromUrl(new URL('https://example.org/webinars/#2021')), { term: '', year: '2021', videoOnly: true });
+  assert.deepEqual(stateFromUrl(new URL('https://example.org/webinars/?year=abc&video=yes')), { term: '', year: null, videoOnly: true });
+});
+
+test('the list opens on recorded webinars only; ?video=0 shows them all', () => {
+  assert.equal(stateFromUrl(new URL('https://example.org/webinars/')).videoOnly, true);
+  assert.equal(stateFromUrl(new URL('https://example.org/webinars/?video=0')).videoOnly, false);
 });
 
 test('the address records the filter and keeps other parameters', () => {
   const u = new URL('https://example.org/webinars/?page=2#2021');
   applyStateToUrl(u, { term: 'x', year: '2025', videoOnly: true });
-  assert.equal(u.searchParams.get('video'), '1');
+  assert.equal(u.searchParams.has('video'), false, 'the default is not written');
   assert.equal(u.searchParams.get('year'), '2025');
   assert.equal(u.searchParams.get('page'), '2');
   assert.equal(u.hash, '', 'the old hash is dropped once the query carries the year');
   applyStateToUrl(u, { term: '', year: null, videoOnly: false });
-  assert.equal(u.searchParams.has('video'), false);
+  assert.equal(u.searchParams.get('video'), '0');
   assert.equal(u.searchParams.has('year'), false);
 });
 
