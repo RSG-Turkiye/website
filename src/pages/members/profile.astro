@@ -60,7 +60,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           <aside class="flex flex-col gap-6">
             <div class="rounded-lg border border-[#C4CEEA] bg-navy-light p-5 flex items-center gap-4">
               <div id="rankBadgeWrap" class="shrink-0"></div>
-              <p class="text-sm font-semibold text-navy">Rank</p>
+              <div><p class="text-sm font-semibold text-navy">Growth rank</p><p id="rankName" class="text-sm text-gray-500"></p></div>
             </div>
             <p id="slackUpsell" class="hidden text-sm text-gray-500 leading-relaxed">Members message each other on Slack. <a href="/join/" class="text-navy-mid underline hover:text-navy">Join</a></p>
           </aside>
@@ -178,6 +178,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (m.is_member && !data.viewer_is_member) document.getElementById('slackUpsell')!.classList.remove('hidden');
 
     document.getElementById('rankBadgeWrap')!.innerHTML = rankBadgeSvg(m.rank || 'seed', 64);
+    const RANK_NAMES: Record<string, string> = { seed: 'Seed', sprout: 'Sprout', sapling: 'Sapling', legacy_tree: 'Legacy Tree' };
+    document.getElementById('rankName')!.textContent = RANK_NAMES[m.rank || 'seed'] || '';
 
     if (m.achievement_badges && m.achievement_badges.length > 0) {
       const card = document.getElementById('achievementsCard')!;
