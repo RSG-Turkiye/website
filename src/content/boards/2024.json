@@ -1,0 +1,148 @@
+{
+  "year": 2024,
+  "members": [
+    {
+      "name": "Kübra Kubat",
+      "role": {
+        "en": "President",
+        "tr": "Başkan"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Eda Çandır",
+      "role": {
+        "en": "Vice President",
+        "tr": "Başkan Yardımcısı"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Emre Can Buluz",
+      "role": {
+        "en": "Secretary",
+        "tr": "Sekreter"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Nurcan Tunçbağ",
+      "role": {
+        "en": "Faculty Advisor",
+        "tr": "Akademik Danışman"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Ayşe Akkan",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Symposium and Workshop Committee",
+        "tr": "Sempozyum ve Atölye Komitesi"
+      }
+    },
+    {
+      "name": "Sinem Acınan",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Webinar Committee",
+        "tr": "Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Ece Bayraktar",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Social Media Committee",
+        "tr": "Sosyal Medya Komitesi"
+      }
+    },
+    {
+      "name": "Şevval Keskin",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Website Committee",
+        "tr": "Web Sitesi Komitesi"
+      }
+    },
+    {
+      "name": "Nilay Yönet",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Membership Committee",
+        "tr": "Üyelik Komitesi"
+      }
+    },
+    {
+      "name": "Emre Selek",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Sponsorship Committee",
+        "tr": "Sponsorluk Komitesi"
+      }
+    },
+    {
+      "name": "Aleyna Dilan Kıran",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Translation Committee",
+        "tr": "Çeviri Komitesi"
+      }
+    },
+    {
+      "name": "Ali İhsan Tarhan",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Journal Club Committee",
+        "tr": "Makale Kulübü Komitesi"
+      }
+    },
+    {
+      "name": "Ata Kamutay",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Outreach Committee",
+        "tr": "Topluluk İlişkileri Komitesi"
+      }
+    }
+  ]
+}

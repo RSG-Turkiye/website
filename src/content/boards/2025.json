@@ -1,0 +1,38 @@
+{
+  "year": 2025,
+  "members": [
+    {
+      "name": "Nilay Yönet",
+      "role": {
+        "en": "President",
+        "tr": "Başkan"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Ayşe Akkan",
+      "role": {
+        "en": "Vice President",
+        "tr": "Başkan Yardımcısı"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Emre Taha Çevik",
+      "role": {
+        "en": "Secretary",
+        "tr": "Sekreter"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    }
+  ]
+}
