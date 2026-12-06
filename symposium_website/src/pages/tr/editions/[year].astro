@@ -8,7 +8,8 @@ import CommitteeGrid from "../../../components/CommitteeGrid.astro";
 import SponsorLogo from "../../../components/SponsorLogo.astro";
 import { useTranslations, getLangFromUrl } from "../../../i18n/ui";
 import { getCollection, render } from "astro:content";
-import { getSpeakerBySlug, getCurrentContent, getCommittee } from "../../../lib/content";
+import { getSpeakerBySlug, getCurrentContent, getCommittee, getSessions, getSpeakers } from "../../../lib/content";
+import ScheduleDays from "../../../components/ScheduleDays.astro";
 import { getCurrentEdition } from "../../../lib/editions-content";
 import { locationFor, titleFor, subtitleFor, dateFor } from "../../../lib/editions";
 import EventJsonLd from "../../../components/EventJsonLd.astro";
@@ -49,6 +50,12 @@ const speakers =
     : currentEntry?.data.year === edition.data.year
       ? (await getCurrentContent())?.speakers ?? []
       : [];
+
+// The programme (#90): see the English twin.
+const isCurrent = currentEntry?.data.year === edition.data.year;
+const currentContent = isCurrent ? await getCurrentContent() : null;
+const sessions = isCurrent ? currentContent?.sessions ?? [] : await getSessions(edition.data.year);
+const sessionSpeakers = isCurrent ? currentContent?.speakers ?? [] : await getSpeakers(edition.data.year);
 
 // Who organised this one. Past editions read the roster committed under
 // src/content/committee/<year>.json; the current one goes through the same
@@ -127,6 +134,12 @@ const subtitle = subtitleFor(edition.data, lang);
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {speakers.map((sp) => sp && <SpeakerCard speaker={sp} />)}
         </div>
+      </div>
+    )}
+    {sessions.length > 0 && (
+      <div>
+        <h2 class="text-xl font-bold text-navy mb-5">{t("schedule.title")}</h2>
+        <ScheduleDays sessions={sessions} speakers={sessionSpeakers} startDate={edition.data.startDate} />
       </div>
     )}
     <div class="prose-content"><Content /></div>
