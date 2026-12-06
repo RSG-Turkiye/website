@@ -1,0 +1,115 @@
+{
+  "year": 2026,
+  "members": [
+    {
+      "name": "Emre Taha Çevik",
+      "role": {
+        "en": "President",
+        "tr": "Başkan"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Gizem Beyza Anık",
+      "role": {
+        "en": "Vice President",
+        "tr": "Başkan Yardımcısı"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Sude Karaoğlan",
+      "role": {
+        "en": "Secretary",
+        "tr": "Sekreter"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Ezgi Gokce",
+      "role": {
+        "en": "Webinar Leader",
+        "tr": "Webinar Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Webinar Committee",
+        "tr": "Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Mariam Aseyakhe",
+      "role": {
+        "en": "Outreach Leader",
+        "tr": "Topluluk İlişkileri Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Outreach Committee",
+        "tr": "Topluluk İlişkileri Komitesi"
+      }
+    },
+    {
+      "name": "Zeynep Ateşgil",
+      "role": {
+        "en": "Social Media Leader",
+        "tr": "Sosyal Medya Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Social Media Committee",
+        "tr": "Sosyal Medya Komitesi"
+      }
+    },
+    {
+      "name": "Gökçe Koçak",
+      "role": {
+        "en": "Sponsorship Leader",
+        "tr": "Sponsorluk Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Sponsorship Committee",
+        "tr": "Sponsorluk Komitesi"
+      }
+    },
+    {
+      "name": "Kurayi Chawatama",
+      "role": {
+        "en": "Translation Leader",
+        "tr": "Çeviri Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Translation Committee",
+        "tr": "Çeviri Komitesi"
+      }
+    },
+    {
+      "name": "Hilal Kınalı",
+      "role": {
+        "en": "Website Leader",
+        "tr": "Web Sitesi Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Website Committee",
+        "tr": "Web Sitesi Komitesi"
+      }
+    },
+    {
+      "name": "Ayşe Akkan",
+      "role": {
+        "en": "Graphic Design Leader",
+        "tr": "Grafik Tasarım Ekibi Lideri"
+      },
+      "committee": {
+        "en": "Graphic Design Committee",
+        "tr": "Grafik Tasarım Komitesi"
+      }
+    }
+  ]
+}

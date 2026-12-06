@@ -13,6 +13,7 @@ import { workshopSchema } from "../../data/workshops";
 import { webinarSchema } from "../../data/webinars";
 import { blogSchema } from "../../data/blog";
 import { committeeSchema } from "../../data/committees";
+import { boardSchema } from "../../data/boards";
 import { podcastSchema } from "../../data/podcast";
 import { resourceSchema } from "../../data/resources";
 import { lpDomainSchema, lpLevelSchema, lpRoadmapSchema } from "../../data/learning-paths";
@@ -21,7 +22,7 @@ import { privacySchema } from "../../data/privacy-schema";
 import { universitySchema, programmeSchema, relatedTermSchema } from "../../data/guide";
 import { capId, checkId, slugify, stageId } from "./slug";
 
-export type CmsTypeKey = "events" | "workshops" | "webinars" | "blog" | "committees" | "podcast" | "resources" | "lp-domains" | "lp-levels" | "lp-roadmap" | "pages" | "privacy" | "guide-universities" | "guide-programmes" | "guide-terms";
+export type CmsTypeKey = "events" | "workshops" | "webinars" | "blog" | "committees" | "boards" | "podcast" | "resources" | "lp-domains" | "lp-levels" | "lp-roadmap" | "pages" | "privacy" | "guide-universities" | "guide-programmes" | "guide-terms";
 
 /** What a type declares. The options after `label` have defaults (see defineType). */
 export interface CmsTypeSpec {
@@ -227,6 +228,24 @@ export const CMS_TYPES: readonly CmsType[] = [
     indexTitle: (d: { name: { en: string } }) => d.name.en,
     label: { en: "Committees", tr: "Komiteler" },
     // Published profiles: no e-mail address in git (CLAUDE.md rule 4).
+    noAt: true,
+  }),
+  defineType({
+    key: "boards",
+    group: "topluluk",
+    dir: "src/content/boards",
+    format: "json",
+    schema: boardSchema,
+    // One file per year, named after it (2026.json); a second file for the
+    // same year is refused rather than numbered.
+    idFrom: (data: { year?: number }) => {
+      if (!Number.isInteger(data.year)) throw new Error("year is required");
+      return String(data.year);
+    },
+    idField: "year",
+    indexTitle: (d: { year?: number }) => (d.year === undefined ? undefined : String(d.year)),
+    label: { en: "Past boards", tr: "Geçmiş yönetimler" },
+    whenTaken: "refuse",
     noAt: true,
   }),
   defineType({

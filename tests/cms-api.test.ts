@@ -819,7 +819,7 @@ test('committees: only the Topluluk group edits them', async () => {
   const made = await create(env, 'editor', { type: 'committees', action: 'create', data: aCommittee() });
   assert.equal(made.res.status, 403);
   const listed = await (await req(env, types.onRequestGet, 'GET', '/api/cms/types', 'community')).json() as any;
-  assert.deepEqual(listed.types.map((t: any) => t.key), ['committees', 'podcast']);
+  assert.deepEqual(listed.types.map((t: any) => t.key), ['committees', 'boards', 'podcast']);
 });
 
 test('resources: a new one is named after its English title; an update keeps its file whatever the title says (A1)', async () => {

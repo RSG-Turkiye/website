@@ -1,0 +1,49 @@
+---
+/**
+ * /about/past-boards and its Turkish twin: every year in src/content/boards,
+ * newest first. A year is a row: the year on the left, its committees as
+ * plain lists on the right. Names and roles only (src/data/boards.ts).
+ */
+import { getBoards } from '../lib/get-boards';
+import { useTranslations } from '../i18n/ui';
+
+interface Props { lang: 'en' | 'tr' }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const boards = await getBoards(lang);
+const aboutHref = lang === 'tr' ? '/tr/about/' : '/about/';
+---
+
+<div class="bg-navy py-12 text-center">
+  <div class="max-w-7xl mx-auto px-6">
+    <h1 class="text-3xl font-bold text-white">{t('about.pastBoards.title')}</h1>
+    <p class="text-white/70 mt-2">{t('about.pastBoards.subtitle')}</p>
+  </div>
+</div>
+
+<section class="bg-white py-12">
+  <div class="max-w-5xl mx-auto px-6">
+    <p class="text-sm text-gray-500 mb-8">
+      <a href={aboutHref} class="text-navy-mid hover:text-navy underline">{t('about.pastBoards.current')}</a>
+    </p>
+    {boards.map((board) => (
+      <article id={String(board.year)} class="grid grid-cols-1 md:grid-cols-[8rem_1fr] gap-x-10 gap-y-4 py-8 border-t border-border scroll-mt-24">
+        <h2 class="text-3xl font-bold text-navy tabular-nums m-0">{board.year}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+          {board.committees.map((c) => (
+            <div>
+              <h3 class="text-sm font-semibold text-navy mb-2">{c.name}</h3>
+              <ul class="space-y-1 m-0 p-0 list-none">
+                {c.members.map((m) => (
+                  <li class="text-sm text-gray-700 leading-snug">
+                    {m.name}<span class="text-gray-500">, {m.role}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
