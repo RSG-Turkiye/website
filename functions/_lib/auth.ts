@@ -31,6 +31,9 @@ export interface Env {
   /** The Slack workspace's team ID (T...), a [vars] entry: the members-only
    * "Message on Slack" link needs it (functions/_lib/profile-links.ts). */
   SLACK_TEAM_ID?: string;
+  /** "RSG-Türkiye Website" Slack app (functions/_lib/slack-link.ts): the client ID is a [vars] entry, the secret a Pages secret. */
+  SLACK_CLIENT_ID?: string;
+  SLACK_CLIENT_SECRET?: string;
   /** The Page's public vanity name (linkedin.com/company/<this>); a [vars] entry. */
   LINKEDIN_ORGANIZATION?: string;
   /** Buffer API key (Settings > API in Buffer, owner account), a Pages secret. LinkedIn and X can post through it. */
