@@ -439,6 +439,7 @@
 --    deploying, because /api/me, /api/profile and /api/members/<name> read
 --    it on every call, so without it profile pages and the account page fail:
 --      wrangler d1 execute rsg-members --remote --file=/absolute/path/to/website/db/schema.sql
+--    Applied to production 2026-12-06.
 --
 
 CREATE TABLE IF NOT EXISTS users (
