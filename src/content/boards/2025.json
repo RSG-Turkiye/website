@@ -33,6 +33,127 @@
         "en": "Chair",
         "tr": "Yönetim Kurulu"
       }
+    },
+    {
+      "name": "Gülce Çelen",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Membership Committee",
+        "tr": "Üyelik Komitesi"
+      }
+    },
+    {
+      "name": "Sude Karaoğlan",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Website Committee",
+        "tr": "Web Sitesi Komitesi"
+      }
+    },
+    {
+      "name": "Ege Altun",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Graphic Design Committee",
+        "tr": "Grafik Tasarım Komitesi"
+      }
+    },
+    {
+      "name": "Vuslat Berfin Sakızcı",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Social Media Committee",
+        "tr": "Sosyal Medya Komitesi"
+      }
+    },
+    {
+      "name": "Büşra Özgüney",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Webinar Committee",
+        "tr": "Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Deniz Yılmaz",
+      "role": {
+        "en": "Co-Leader",
+        "tr": "Eş Lider"
+      },
+      "committee": {
+        "en": "Webinar Committee",
+        "tr": "Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Maşallah Akiba",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Symposium and Workshop Committee",
+        "tr": "Sempozyum ve Atölye Komitesi"
+      }
+    },
+    {
+      "name": "Fatma Tosun",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Journal Club Committee",
+        "tr": "Makale Kulübü Komitesi"
+      }
+    },
+    {
+      "name": "Kurayi Chawatama",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Outreach Committee",
+        "tr": "Topluluk İlişkileri Komitesi"
+      }
+    },
+    {
+      "name": "Kübra Kubat",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Translation Committee",
+        "tr": "Çeviri Komitesi"
+      }
+    },
+    {
+      "name": "Gizem Beyza Anık",
+      "role": {
+        "en": "Team Leader",
+        "tr": "Ekip Lideri"
+      },
+      "committee": {
+        "en": "Sponsorship Committee",
+        "tr": "Sponsorluk Komitesi"
+      }
     }
   ]
 }
