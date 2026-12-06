@@ -434,6 +434,13 @@
 --      wrangler d1 execute rsg-members --remote --file=/absolute/path/to/website/db/schema.sql
 --    Applied to production 2026-11-05.
 --
+-- 8q. Profile links (functions/_lib/profile-links.ts). One new table,
+--    profile_links, IF NOT EXISTS and safe to repeat. Run it BEFORE
+--    deploying, because /api/me, /api/profile and /api/members/<name> read
+--    it on every call, so without it profile pages and the account page fail:
+--      wrangler d1 execute rsg-members --remote --file=/absolute/path/to/website/db/schema.sql
+--    Applied to production 2026-12-06.
+--
 
 CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,
@@ -473,6 +480,16 @@ CREATE TABLE IF NOT EXISTS user_badges (
     'open_to_review'
   )),
   PRIMARY KEY (user_id, badge)
+);
+
+-- A member's own links (functions/_lib/profile-links.ts): one row per kind,
+-- stored in its short form and replaced with the rest of the profile on save.
+-- No extra index: the primary key covers every read (by user_id).
+CREATE TABLE IF NOT EXISTS profile_links (
+  user_id  TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind     TEXT NOT NULL CHECK (kind IN ('linkedin', 'orcid', 'github', 'scholar', 'website', 'slack')),
+  value    TEXT NOT NULL,
+  PRIMARY KEY (user_id, kind)
 );
 
 CREATE TABLE IF NOT EXISTS user_interests (

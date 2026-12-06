@@ -99,6 +99,44 @@ const BADGES = [
           <p class="text-xs text-gray-500 mt-1">Max 300 characters.</p>
         </div>
 
+        <!-- Links (functions/_lib/profile-links.ts checks each one) -->
+        <div>
+          <p class="block text-sm font-semibold text-navy mb-1">Links</p>
+          <p class="text-xs text-gray-500 mb-3">Signed-in visitors see these on your profile. Your Slack ID is shown only to other verified members, as a "Message on Slack" button.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_linkedin">LinkedIn</label>
+              <input id="link_linkedin" type="text" maxlength="200" placeholder="linkedin.com/in/your-name" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_orcid">ORCID</label>
+              <input id="link_orcid" type="text" maxlength="200" placeholder="0000-0000-0000-0000" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_github">GitHub</label>
+              <input id="link_github" type="text" maxlength="200" placeholder="your-username" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_scholar">Google Scholar</label>
+              <input id="link_scholar" type="text" maxlength="200" placeholder="scholar.google.com/citations?user=…" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_website">Website</label>
+              <input id="link_website" type="text" maxlength="200" placeholder="https://…" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_slack">Slack member ID</label>
+              <input id="link_slack" type="text" maxlength="200" placeholder="U0123ABCDEF" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" /><p class="text-xs text-gray-500 mt-1">In Slack: click your photo → Profile → ⋮ → Copy member ID. It starts with U.</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Interests -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-3">Research interests</label>
@@ -323,6 +361,15 @@ const BADGES = [
     });
 
     // Badges
+    // Stored in short form; Scholar goes back to its address so a save
+    // without changes passes the same check it passed the first time.
+    const links: Record<string, string> = (data as any).links || {};
+    for (const kind of ['linkedin', 'orcid', 'github', 'scholar', 'website', 'slack']) {
+      const v = links[kind];
+      if (!v) continue;
+      (document.getElementById('link_' + kind) as HTMLInputElement).value = kind === 'scholar' ? `https://scholar.google.com/citations?user=${v}` : v;
+    }
+
     data.badges?.forEach(badge => {
       const checkbox = document.querySelector(`input[name="badges"][value="${badge}"]`) as HTMLInputElement;
       if (checkbox) checkbox.checked = true;
@@ -375,6 +422,7 @@ const BADGES = [
       avatar_url: data.get('avatar_url') || null,
       interests: data.getAll('interests'),
       badges: data.getAll('badges'),
+      links: Object.fromEntries(['linkedin', 'orcid', 'github', 'scholar', 'website', 'slack'].map((k) => [k, (document.getElementById('link_' + k) as HTMLInputElement).value])),
     };
 
     const res = await fetch('/api/profile', {

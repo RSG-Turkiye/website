@@ -99,6 +99,44 @@ const BADGES = [
           <p class="text-xs text-gray-500 mt-1">Maks 300 karakter.</p>
         </div>
 
+        <!-- Links (functions/_lib/profile-links.ts checks each one) -->
+        <div>
+          <p class="block text-sm font-semibold text-navy mb-1">Bağlantılar</p>
+          <p class="text-xs text-gray-500 mb-3">Giriş yapmış ziyaretçiler bunları profilinizde görür. Slack kimliğiniz yalnızca doğrulanmış diğer üyelere, "Slack'te mesaj gönder" düğmesi olarak gösterilir.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_linkedin">LinkedIn</label>
+              <input id="link_linkedin" type="text" maxlength="200" placeholder="linkedin.com/in/adiniz" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_orcid">ORCID</label>
+              <input id="link_orcid" type="text" maxlength="200" placeholder="0000-0000-0000-0000" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_github">GitHub</label>
+              <input id="link_github" type="text" maxlength="200" placeholder="kullanici-adi" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_scholar">Google Scholar</label>
+              <input id="link_scholar" type="text" maxlength="200" placeholder="scholar.google.com/citations?user=…" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_website">Web sitesi</label>
+              <input id="link_website" type="text" maxlength="200" placeholder="https://…" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1" for="link_slack">Slack üye kimliği</label>
+              <input id="link_slack" type="text" maxlength="200" placeholder="U0123ABCDEF" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" /><p class="text-xs text-gray-500 mt-1">Slack'te: fotoğrafınıza tıklayın → Profil → ⋮ → Üye kimliğini kopyala. U ile başlar.</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Interests -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-3">Araştırma ilgi alanları</label>
@@ -317,6 +355,15 @@ const BADGES = [
       if (checkbox) checkbox.checked = true;
     });
 
+    // Stored in short form; Scholar goes back to its address so a save
+    // without changes passes the same check it passed the first time.
+    const links: Record<string, string> = (data as any).links || {};
+    for (const kind of ['linkedin', 'orcid', 'github', 'scholar', 'website', 'slack']) {
+      const v = links[kind];
+      if (!v) continue;
+      (document.getElementById('link_' + kind) as HTMLInputElement).value = kind === 'scholar' ? `https://scholar.google.com/citations?user=${v}` : v;
+    }
+
     data.badges?.forEach(badge => {
       const checkbox = document.querySelector(`input[name="badges"][value="${badge}"]`) as HTMLInputElement;
       if (checkbox) checkbox.checked = true;
@@ -369,6 +416,7 @@ const BADGES = [
       avatar_url: formData.get('avatar_url') || null,
       interests: formData.getAll('interests'),
       badges: formData.getAll('badges'),
+      links: Object.fromEntries(['linkedin', 'orcid', 'github', 'scholar', 'website', 'slack'].map((k) => [k, (document.getElementById('link_' + k) as HTMLInputElement).value])),
     };
 
     const res = await fetch('/api/profile', {
@@ -380,8 +428,9 @@ const BADGES = [
     if (res.ok) {
       window.location.href = '/tr/account';
     } else {
-      const err = await res.json() as { error: string };
-      errorBanner.textContent = err.error || 'Bir hata oluştu. Lütfen tekrar deneyin.';
+      const err = await res.json() as { error: string; field?: string };
+      const LINK_ERRORS: Record<string, string> = { linkedin: 'LinkedIn: profil adresinizi yazın (linkedin.com/in/...)', orcid: 'ORCID: kimliğinizi yazın (0000-0000-0000-0000)', github: 'GitHub: kullanıcı adınızı ya da profil adresinizi yazın', scholar: 'Google Scholar: profil adresinizi yazın (scholar.google.com/citations?user=...)', website: 'Web sitesi: http ya da https ile başlayan bir adres yazın', slack: 'Slack: üye kimliğinizi yazın (U ile başlar)' };
+      errorBanner.textContent = (err.field && LINK_ERRORS[err.field]) || err.error || 'Bir hata oluştu. Lütfen tekrar deneyin.';
       errorBanner.classList.remove('hidden');
       submitBtn.disabled = false;
       submitBtn.textContent = isEditing ? 'Değişiklikleri kaydet' : 'Profil oluştur';

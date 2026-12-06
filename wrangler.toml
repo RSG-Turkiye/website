@@ -23,6 +23,12 @@ binding = "GUIDE_BACKUPS"
 bucket_name = "rsg-guide-backups"
 
 [vars]
+# The Slack workspace's team ID (starts with T; it is the T... part of the
+# address when Slack is open in a browser, app.slack.com/client/T.../...).
+# Not a secret. The members-only "Message on Slack" button on profiles needs
+# it (functions/_lib/profile-links.ts); while it is empty the button is
+# simply not shown. Set 2026-12-06 from the workspace address.
+SLACK_TEAM_ID = "TDQ23R401"
 GOOGLE_CLIENT_ID = "273051123979-t52aq69ueh1mji460qie6ip2j68c3agc.apps.googleusercontent.com"
 PUBLIC_BLOG_IMAGES_URL = "https://rsg-turkiye.iscbsc.org/api/images"
 # The LinkedIn Page the site posts as, by its public vanity name

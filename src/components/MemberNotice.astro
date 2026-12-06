@@ -1,0 +1,33 @@
+---
+/**
+ * Shown to a signed-in visitor whose account is not a verified member.
+ * Signing in with Google makes an account; membership is a separate
+ * application, and only a verified member gets the Slack invite and the
+ * "Message on Slack" button on other members' profiles. The page that
+ * includes this already asks /api/me and un-hides it:
+ *   document.getElementById('memberNotice')?.classList.toggle('hidden', !!user.is_member)
+ * No reply time is promised here while the membership process is under
+ * review (#205).
+ */
+interface Props { lang: 'en' | 'tr'; class?: string }
+const { lang, class: extra = '' } = Astro.props;
+const joinHref = lang === 'tr' ? '/tr/join/' : '/join/';
+---
+
+<div id="memberNotice" role="note" class={`hidden rounded-xl border border-[#C4CEEA] bg-navy-light px-5 py-4 text-sm text-gray-700 leading-relaxed ${extra}`}>
+  {lang === 'tr' ? (
+    <p class="m-0">
+      <strong class="text-navy">Hesabınız henüz doğrulanmış üye değil.</strong>
+      Google ile giriş yapmak bir hesap açar; üyelik ayrı bir başvurudur. Üyeliğiniz onaylanınca Slack daveti e-postayla gelir ve diğer üyelere Slack'ten yazabilirsiniz.
+      Zaten üyeyseniz <a href="mailto:turkey.rsg@gmail.com" class="text-navy-mid underline hover:text-navy">bize yazın</a>, hesabınızı doğrulayalım.
+      <a href={joinHref} class="font-medium text-navy-mid underline hover:text-navy">Üye ol</a>
+    </p>
+  ) : (
+    <p class="m-0">
+      <strong class="text-navy">Your account is not a verified member yet.</strong>
+      Signing in with Google makes an account; membership is a separate application. Once it is approved, a Slack invite arrives by e-mail and you can message other members on Slack.
+      Already a member? <a href="mailto:turkey.rsg@gmail.com" class="text-navy-mid underline hover:text-navy">Write to us</a> and we will verify your account.
+      <a href={joinHref} class="font-medium text-navy-mid underline hover:text-navy">Join</a>
+    </p>
+  )}
+</div>
