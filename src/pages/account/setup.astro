@@ -18,26 +18,28 @@ const BADGES = [
 ---
 
 <BaseLayout pageTitle="Set Up Your Profile, RSG-Turkiye" description="Create your RSG-Turkiye member profile.">
-  <div class="min-h-screen bg-[#F7F7F6] py-12 px-4">
-    <div class="max-w-2xl mx-auto">
+  <div class="bg-navy py-12 text-center">
+    <div class="max-w-7xl mx-auto px-6">
+      <h1 class="text-3xl font-bold text-white">Set up your profile</h1>
+      <p class="text-white/70 mt-2">This takes about a minute. You can update everything later.</p>
+    </div>
+  </div>
 
-      <!-- Header -->
-      <div class="text-center mb-10">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white border border-border shadow-sm mb-4">
-          <img src="/logo/rsgturkey_logo_144.png" alt="" width="40" height="40" class="rounded p-0.5" />
-        </div>
-        <h1 class="text-2xl font-bold text-navy mb-2">Set up your profile</h1>
-        <p class="text-gray-500 text-sm">This takes about a minute. You can update everything later.</p>
-      </div>
-
-      <!-- Form -->
-      <form id="setupForm" class="bg-white rounded-2xl border border-border shadow-sm p-8 flex flex-col gap-7">
+  <section class="bg-white py-6">
+    <div class="max-w-4xl mx-auto px-6">
+      <form id="setupForm" class="flex flex-col">
 
         <!-- Error banner -->
         <div id="errorBanner" class="hidden bg-red-50 border border-red/20 text-red text-sm rounded-lg px-4 py-3"></div>
         <div id="slackNote" role="status" class="hidden bg-navy-light border border-[#C4CEEA] text-navy text-sm rounded-lg px-4 py-3"></div>
 
-        <!-- Avatar -->
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 py-8">
+          <div>
+            <h2 class="text-base font-semibold text-navy">Photo and identity</h2>
+            <p class="text-sm text-gray-500 mt-1">How other members see you.</p>
+          </div>
+          <div class="flex flex-col gap-7 min-w-0">
+<!-- Avatar -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-3">Profile picture</label>
           <div class="flex items-center gap-5">
@@ -46,7 +48,7 @@ const BADGES = [
               ?
             </div>
             <div class="flex flex-col gap-2">
-              <label for="avatarInput" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm text-gray-500 hover:border-navy-mid hover:text-navy transition-colors">
+              <label for="avatarInput" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border text-sm text-gray-500 hover:border-navy-mid hover:text-navy transition-colors">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 Upload photo
               </label>
@@ -56,91 +58,111 @@ const BADGES = [
             </div>
           </div>
         </div>
-
-        <!-- Display name -->
+<!-- Display name -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-1.5" for="display_name">Display name <span class="text-red">*</span></label>
           <input
             id="display_name" name="display_name" type="text" required maxlength="60"
             placeholder="Your full name or preferred name"
-            class="w-full px-4 py-2.5 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
         </div>
-
-        <!-- Username -->
+<!-- Username -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-1.5" for="username">Username <span class="text-red">*</span></label>
-          <div class="flex items-center gap-2">
-            <span class="text-gray-500 text-sm">rsgturkey.org/members/</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-gray-500 text-sm">rsg-turkiye.iscbsc.org/members/</span>
             <input
               id="username" name="username" type="text" required minlength="3" maxlength="30"
               pattern="[a-z0-9_\-]+"
               placeholder="your_username"
-              class="flex-1 px-4 py-2.5 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+              class="flex-1 min-w-[10rem] px-4 py-2.5 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
           </div>
           <p class="text-xs text-gray-500 mt-1">3–30 characters. Letters, numbers, underscores, hyphens only.</p>
           <p id="usernameStatus" class="text-xs mt-1 hidden"></p>
         </div>
+          </div>
+        </div>
 
-        <!-- Institution -->
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 py-8 border-t border-border">
+          <div>
+            <h2 class="text-base font-semibold text-navy">About</h2>
+            <p class="text-sm text-gray-500 mt-1">Where you work and a short introduction.</p>
+          </div>
+          <div class="flex flex-col gap-7 min-w-0">
+<!-- Institution -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-1.5" for="institution">Institution</label>
           <input
             id="institution" name="institution" type="text" maxlength="100"
             placeholder="e.g. METU, Bilkent, Istanbul University..."
-            class="w-full px-4 py-2.5 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+            class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
         </div>
-
-        <!-- Bio -->
+<!-- Bio -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-1.5" for="bio">Bio</label>
           <textarea
             id="bio" name="bio" maxlength="300" rows="3"
             placeholder="A short intro about yourself and your research..."
-            class="w-full px-4 py-2.5 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors resize-none"></textarea>
+            class="w-full px-4 py-2.5 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors resize-none"></textarea>
           <p class="text-xs text-gray-500 mt-1">Max 300 characters.</p>
         </div>
+          </div>
+        </div>
 
-        <!-- Links (functions/_lib/profile-links.ts checks each one) -->
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 py-8 border-t border-border">
+          <div>
+            <h2 class="text-base font-semibold text-navy">Links</h2>
+            <p class="text-sm text-gray-500 mt-1">Shown to signed-in visitors on your profile.</p>
+          </div>
+          <div class="flex flex-col gap-7 min-w-0">
+<!-- Links (functions/_lib/profile-links.ts checks each one) -->
         <div>
-          <p class="block text-sm font-semibold text-navy mb-1">Links</p>
           <p class="text-xs text-gray-500 mb-3">Signed-in visitors see these on your profile. Your Slack ID is shown only to other verified members, as a "Message on Slack" button.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_linkedin">LinkedIn</label>
               <input id="link_linkedin" type="text" maxlength="200" placeholder="linkedin.com/in/your-name" autocomplete="off"
-                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+                class="w-full px-3 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_orcid">ORCID</label>
               <input id="link_orcid" type="text" maxlength="200" placeholder="0000-0000-0000-0000" autocomplete="off"
-                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+                class="w-full px-3 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_github">GitHub</label>
               <input id="link_github" type="text" maxlength="200" placeholder="your-username" autocomplete="off"
-                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+                class="w-full px-3 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_scholar">Google Scholar</label>
               <input id="link_scholar" type="text" maxlength="200" placeholder="scholar.google.com/citations?user=…" autocomplete="off"
-                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+                class="w-full px-3 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_website">Website</label>
               <input id="link_website" type="text" maxlength="200" placeholder="https://…" autocomplete="off"
-                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
+                class="w-full px-3 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_slack">Slack member ID</label>
-              <a id="slackLinkBtn" href="/auth/slack/login?lang=en" class="inline-flex items-center px-3 py-2 mb-2 rounded-xl bg-navy text-white text-sm font-semibold no-underline hover:bg-navy-mid transition-colors">Link your Slack account</a>
+              <a id="slackLinkBtn" href="/auth/slack/login?lang=en" class="inline-flex items-center px-3 py-2 mb-2 rounded-md bg-navy text-white text-sm font-semibold no-underline hover:bg-navy-mid transition-colors">Link your Slack account</a>
               <p class="text-xs text-gray-500 mb-1">or paste your member ID:</p>
               <input id="link_slack" type="text" maxlength="200" placeholder="U0123ABCDEF" autocomplete="off"
-                class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" /><p class="text-xs text-gray-500 mt-1">In Slack: click your photo → Profile → ⋮ → Copy member ID. It starts with U.</p>
+                class="w-full px-3 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" /><p class="text-xs text-gray-500 mt-1">In Slack: click your photo → Profile → ⋮ → Copy member ID. It starts with U.</p>
             </div>
           </div>
         </div>
+          </div>
+        </div>
 
-        <!-- Interests -->
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 py-8 border-t border-border">
+          <div>
+            <h2 class="text-base font-semibold text-navy">Interests and status</h2>
+            <p class="text-sm text-gray-500 mt-1">Helps members find you and see what you are open to.</p>
+          </div>
+          <div class="flex flex-col gap-7 min-w-0">
+<!-- Interests -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-3">Research interests</label>
           <div class="flex flex-wrap gap-2">
@@ -154,13 +176,12 @@ const BADGES = [
             ))}
           </div>
         </div>
-
-        <!-- Status badges -->
+<!-- Status badges -->
         <div>
           <label class="block text-sm font-semibold text-navy mb-3">Status <span class="font-normal text-gray-500">(select all that apply)</span></label>
           <div class="flex flex-col gap-2">
             {BADGES.map(badge => (
-              <label class="badge-chip flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-border hover:border-navy-mid transition-colors">
+              <label class="badge-chip flex items-center gap-3 cursor-pointer p-3 rounded-md border border-border hover:border-navy-mid transition-colors">
                 <input type="checkbox" name="badges" value={badge.value} class="hidden" />
                 <span class="w-4 h-4 rounded border-2 border-border flex items-center justify-center shrink-0 badge-check transition-colors">
                   <svg class="w-2.5 h-2.5 text-white opacity-0" viewBox="0 0 12 12" fill="none">
@@ -172,19 +193,23 @@ const BADGES = [
             ))}
           </div>
         </div>
+          </div>
+        </div>
 
         <!-- Submit -->
-        <button
-          type="submit"
-          id="submitBtn"
-          class="w-full py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-mid transition-colors">
-          Create profile
-        </button>
+        <div class="border-t border-border pt-6 pb-4 flex flex-wrap items-center justify-end gap-4">
+          <a href="/account/" class="text-sm text-gray-500 hover:text-navy underline">Cancel</a>
+          <button
+            type="submit"
+            id="submitBtn"
+            class="px-6 py-2.5 rounded-md bg-navy text-white font-semibold text-sm hover:bg-navy-mid transition-colors">
+            Create profile
+          </button>
+        </div>
 
       </form>
-
     </div>
-  </div>
+  </section>
 
   <!-- Crop modal -->
   <div id="cropModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
@@ -282,7 +307,7 @@ const BADGES = [
 
         const data = await res.json() as { secure_url: string };
         avatarUrlInput.value = data.secure_url;
-        avatarPreview.innerHTML = `<img src="${data.secure_url}" style="width:100%;height:100%;object-fit:cover;" />`;
+        avatarPreview.innerHTML = `<img src="${data.secure_url}" class="w-full h-full object-cover" />`;
         avatarStatus.textContent = '✓ Photo uploaded';
         avatarStatus.className = 'text-xs text-green-600';
       } catch {
@@ -356,7 +381,7 @@ const BADGES = [
     if (p.avatar_url) {
       (document.getElementById('avatar_url') as HTMLInputElement).value = p.avatar_url;
       const preview = document.getElementById('avatarPreview') as HTMLElement;
-      preview.innerHTML = `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;" />`;
+      preview.innerHTML = `<img src="${p.avatar_url}" class="w-full h-full object-cover" />`;
     }
 
     // Text fields

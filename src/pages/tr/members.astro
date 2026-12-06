@@ -19,55 +19,80 @@ const BADGE_LABELS: Record<string, string> = {
 ---
 
 <BaseLayout pageTitle="Üyeler, RSG-Türkiye" description="RSG-Türkiye biyoinformatik topluluğuna göz atın.">
-  <div class="min-h-screen bg-[#F7F7F6] pt-24 pb-16 px-4">
-    <div class="max-w-6xl mx-auto">
 
-      <!-- Header -->
-      <div class="mb-10">
-        <h1 class="text-3xl font-bold text-navy mb-2">Topluluk Üyeleri</h1>
-        <p class="text-gray-500">RSG-Türkiye biyoinformatik topluluğuna göz atın ve bağlantı kurun.</p>
-        <a href="/tr/mentorship/" class="inline-block mt-2 text-sm font-semibold text-navy-mid hover:underline no-underline">Mentorluk nasıl işler? →</a>
-      </div>
-
-      <!-- Filters -->
-      <MemberNotice lang="tr" class="mb-6" />
-      <div class="bg-white rounded-2xl border border-border shadow-sm p-4 mb-8 flex flex-wrap items-center gap-3">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="İsim, kullanıcı adı, kurum ile ara..."
-          class="flex-1 min-w-48 px-4 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors"
-        />
-        <select id="interestFilter" class="px-4 py-2 rounded-xl border border-border text-sm text-navy focus:outline-none focus:border-navy-mid transition-colors bg-white">
-          <option value="">Tüm ilgi alanları</option>
-          {INTERESTS.map(i => <option value={i}>{i}</option>)}
-        </select>
-        <select id="badgeFilter" class="px-4 py-2 rounded-xl border border-border text-sm text-navy focus:outline-none focus:border-navy-mid transition-colors bg-white">
-          <option value="">Tüm durumlar</option>
-          {Object.entries(BADGE_LABELS).map(([val, label]) => <option value={val}>{label}</option>)}
-        </select>
-      </div>
-
-      <!-- Loading -->
-      <div id="loadingState" class="flex items-center justify-center py-24">
-        <div class="w-8 h-8 border-2 border-navy border-t-transparent rounded-full animate-spin"></div>
-      </div>
-
-      <!-- Empty -->
-      <div id="emptyState" class="hidden text-center py-24 text-gray-500 text-sm">Üye bulunamadı.</div>
-
-      <!-- Grid -->
-      <div id="memberGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-      <!-- Load more -->
-      <div class="text-center mt-8">
-        <button id="loadMoreBtn" class="hidden px-6 py-2.5 rounded-xl border border-border text-sm text-gray-500 hover:border-navy-mid hover:text-navy transition-colors">
-          Daha fazla yükle
-        </button>
-      </div>
-
+  <div class="bg-navy py-12 text-center">
+    <div class="max-w-7xl mx-auto px-6">
+      <h1 class="text-3xl font-bold text-white">Topluluk Üyeleri</h1>
+      <p class="text-white/70 mt-2">RSG-Türkiye biyoinformatik topluluğuna göz atın ve bağlantı kurun.</p>
+      <a href="/tr/mentorship/" class="inline-block mt-3 text-sm font-medium text-white/80 underline hover:text-white">Mentorluk nasıl işler? →</a>
     </div>
   </div>
+
+  <section class="bg-white py-10">
+    <div class="max-w-6xl mx-auto px-6">
+      <MemberNotice lang="tr" class="mb-8" />
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] lg:grid-rows-[auto_1fr] gap-x-10 gap-y-6">
+
+        <!-- Search and filters: above the list on phones, top of the sidebar on wide screens -->
+        <div class="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
+          <div>
+            <label for="searchInput" class="block text-sm font-semibold text-navy mb-1.5">Ara</label>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="İsim, kullanıcı adı, kurum ile ara..."
+              class="w-full border border-border rounded-md px-3 py-2 text-sm text-navy placeholder-gray-400 focus:outline-none focus:border-navy-mid transition-colors"
+            />
+          </div>
+          <div>
+            <label for="interestFilter" class="block text-sm font-semibold text-navy mb-1.5">Araştırma ilgi alanı</label>
+            <select id="interestFilter" class="w-full border border-border rounded-md px-3 py-2 text-sm text-navy bg-white focus:outline-none focus:border-navy-mid transition-colors">
+              <option value="">Tüm ilgi alanları</option>
+              {INTERESTS.map(i => <option value={i}>{i}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="badgeFilter" class="block text-sm font-semibold text-navy mb-1.5">Açık olduğu konu</label>
+            <select id="badgeFilter" class="w-full border border-border rounded-md px-3 py-2 text-sm text-navy bg-white focus:outline-none focus:border-navy-mid transition-colors">
+              <option value="">Tüm durumlar</option>
+              {Object.entries(BADGE_LABELS).map(([val, label]) => <option value={val}>{label}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <!-- Member list -->
+        <div class="lg:col-start-1 lg:row-start-1 lg:row-span-2 min-w-0">
+          <!-- Loading -->
+          <div id="loadingState" class="flex items-center justify-center py-24">
+            <div class="w-8 h-8 border-2 border-navy border-t-transparent rounded-full animate-spin"></div>
+          </div>
+
+          <!-- Empty -->
+          <div id="emptyState" class="hidden text-center py-24 text-gray-500 text-sm">Üye bulunamadı.</div>
+
+          <!-- List -->
+          <div id="memberGrid" class="hidden flex flex-col"></div>
+
+          <!-- Daha fazla yükle -->
+          <div class="text-center mt-8">
+            <button id="loadMoreBtn" class="hidden px-6 py-2.5 rounded-md border border-border text-sm text-gray-500 hover:border-navy-mid hover:text-navy transition-colors">
+              Daha fazla yükle
+            </button>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="flex flex-col gap-6 lg:col-start-2 lg:row-start-2">
+          <div class="rounded-lg border border-[#C4CEEA] bg-navy-light p-5">
+            <p class="text-sm font-semibold text-navy mb-2">Mentorluk</p>
+            <p class="text-sm text-gray-600 leading-relaxed mb-3">Üyeler mentorluk önerebilir ya da isteyebilir. Mentorluğa açık birini bulmak için duruma göre filtreleyin.</p>
+            <a href="/tr/mentorship/" class="text-sm font-medium text-navy-mid underline hover:text-navy">Mentorluk nasıl işler? →</a>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
@@ -93,7 +118,7 @@ const BADGE_LABELS: Record<string, string> = {
 
   function getFilters() {
     return {
-      search: (document.getElementById('searchInput')! as HTMLInputElement).value.trim(),
+      search: (document.getElementById('searchInput') as HTMLInputElement).value.trim(),
       interest: (document.getElementById('interestFilter') as unknown as HTMLSelectElement).value,
       badge: (document.getElementById('badgeFilter') as unknown as HTMLSelectElement).value,
     };
@@ -101,10 +126,10 @@ const BADGE_LABELS: Record<string, string> = {
 
   function avatarHtml(member: any) {
     if (member.avatar_url) {
-      return `<img src="${escapeHtml(safeAvatarUrl(member.avatar_url))}" alt="${escapeHtml(member.display_name)}" class="w-14 h-14 rounded-full object-cover" />`;
+      return `<img src="${escapeHtml(safeAvatarUrl(member.avatar_url))}" alt="" class="w-12 h-12 rounded-full object-cover shrink-0" />`;
     }
-    const initial = (member.display_name || '?').charAt(0).toUpperCase();
-    return `<div style="width:56px;height:56px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#0f2045;">${initial}</div>`;
+    const initial = escapeHtml((member.display_name || '?').charAt(0).toUpperCase());
+    return `<div class="w-12 h-12 rounded-full bg-navy-light text-navy font-bold text-lg flex items-center justify-center shrink-0">${initial}</div>`;
   }
 
   function renderCard(member: any) {
@@ -113,35 +138,45 @@ const BADGE_LABELS: Record<string, string> = {
       // markup in its bio and have it run in the browser of every signed-in
       // visitor to this page.
     const badges = (member.badges || []).slice(0, 2).map((b: string) =>
-      `<span style="font-size:11px;padding:3px 10px;border-radius:99px;background:#e8edf5;color:#0f2045;font-weight:500;">${BADGE_LABELS[b] || b}</span>`
+      `<span class="text-xs px-2 py-0.5 rounded bg-red-tint text-red font-medium">${escapeHtml(BADGE_LABELS[b] || b)}</span>`
     ).join('');
 
-    const interests = (member.interests || []).slice(0, 3).map((i: string) =>
-      `<span style="font-size:11px;padding:3px 10px;border-radius:99px;background:#f3f4f6;color:#6b7280;border:1px solid #e5e7eb;">${i}</span>`
-    ).join('');
+    const interests = (member.interests || []).slice(0, 3).map((i: string) => escapeHtml(i)).join(' · ');
 
     const memberBadge = member.is_member
-      ? `<span style="font-size:10px;padding:2px 8px;border-radius:99px;background:rgba(34,197,94,0.1);color:#16a34a;font-weight:600;border:1px solid rgba(34,197,94,0.2);">Üye</span>`
+      ? `<span class="text-xs px-1.5 py-0.5 rounded bg-green-50 text-green-700 font-medium">Üye</span>`
       : '';
 
+    // Own element, never nested in the name link. The server sends the
+    // address only to verified members, for verified members who linked Slack.
+    const name = escapeHtml(member.display_name);
+    const slackLabel = `${name} ile Slack'te yazış`;
+    const slackBtn = typeof member.slack === 'string' && member.slack.startsWith('slack://')
+      ? `<a href="${escapeHtml(member.slack)}" aria-label="${slackLabel}" title="${slackLabel}" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-border bg-white hover:bg-navy-light transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy-mid"><svg viewBox="0 0 123 123" class="w-4 h-4" aria-hidden="true"><path fill="#E01E5A" d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"/><path fill="#36C5F0" d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z"/><path fill="#2EB67D" d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"/><path fill="#ECB22E" d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z"/></svg></a>`
+      : '';
+
+    const sub = '@' + escapeHtml(member.username) + (member.institution ? ' · ' + escapeHtml(member.institution) : '');
+
     return `
-      <a href="/tr/members/${encodeURIComponent(member.username)}" style="display:block;text-decoration:none;" class="bg-white rounded-2xl border border-border shadow-sm p-5 hover:shadow-md hover:border-navy-mid transition-all group">
-        <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;">
+      <article class="py-5 border-b border-border">
+        <div class="flex items-start gap-4">
           ${avatarHtml(member)}
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span style="font-weight:700;color:#0f2045;font-size:15px;">${escapeHtml(member.display_name)}</span>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="/tr/members/${encodeURIComponent(member.username)}" class="text-base font-semibold text-navy hover:text-navy-mid transition-colors break-words">${escapeHtml(member.display_name)}</a>
               ${memberBadge}
             </div>
-            <div style="font-size:12px;color:#9ca3af;margin-top:2px;">@${escapeHtml(member.username)}</div>
-            ${member.institution ? `<div style="font-size:12px;color:#6b7280;margin-top:2px;">${escapeHtml(member.institution)}</div>` : ''}
+            <p class="text-sm text-gray-500 mt-0.5 break-words">${sub}</p>
+            ${member.bio ? `<p class="text-sm text-gray-600 mt-1.5 truncate">${escapeHtml(member.bio)}</p>` : ''}
+            ${badges ? `<div class="flex flex-wrap gap-1.5 mt-2">${badges}</div>` : ''}
+            ${interests ? `<p class="text-sm text-gray-500 mt-2">${interests}</p>` : ''}
           </div>
-          <div style="flex-shrink:0;">${rankBadgeSvg(member.rank || 'seed', 48)}</div>
+          <div class="flex items-center gap-3 shrink-0">
+            ${slackBtn}
+            <div class="hidden sm:block">${rankBadgeSvg(member.rank || 'seed', 36)}</div>
+          </div>
         </div>
-        ${member.bio ? `<p style="font-size:13px;color:#6b7280;line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(member.bio)}</p>` : ''}
-        ${badges ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${badges}</div>` : ''}
-        ${interests ? `<div style="display:flex;flex-wrap:wrap;gap:5px;">${interests}</div>` : ''}
-      </a>`;
+      </article>`;
   }
 
   async function loadMembers(reset = false) {

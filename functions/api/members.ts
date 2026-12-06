@@ -1,5 +1,6 @@
 import type { Env } from '../_lib/auth';
 import { getSessionUser, jsonResponse } from '../_lib/auth';
+import { slackDmHref } from '../_lib/profile-links';
 import { intParam, PAGE_LIMIT, PAGE_OFFSET } from '../_lib/params';
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -37,6 +38,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     SELECT
       p.username, p.display_name, p.avatar_url, p.institution, p.bio,
       u.is_member,
+      (SELECT pl.value FROM profile_links pl WHERE pl.user_id = p.user_id AND pl.kind = 'slack') AS slack_id,
       (SELECT GROUP_CONCAT(ub.badge) FROM user_badges ub WHERE ub.user_id = p.user_id) AS badges_raw,
       (SELECT GROUP_CONCAT(ui.interest) FROM user_interests ui WHERE ui.user_id = p.user_id) AS interests_raw,
       COALESCE(
@@ -61,14 +63,20 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     institution: string | null;
     bio: string | null;
     is_member: number;
+    slack_id: string | null;
     badges_raw: string | null;
     interests_raw: string | null;
     current_rank: string;
     achievement_badges_raw: string | null;
   }>();
 
+  // A Slack DM address only for a verified viewer and a verified member who
+  // linked Slack, as on the single-profile endpoint.
+  const canSlack = user.is_member === 1 && !!env.SLACK_TEAM_ID;
   const members = result.results.map(m => ({
     ...m,
+    slack: canSlack && m.is_member === 1 && m.slack_id ? slackDmHref(env.SLACK_TEAM_ID!, m.slack_id) : null,
+    slack_id: undefined,
     is_member: m.is_member === 1,
     badges: m.badges_raw ? m.badges_raw.split(',') : [],
     interests: m.interests_raw ? m.interests_raw.split(',') : [],
