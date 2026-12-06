@@ -4,58 +4,71 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout pageTitle="Member Profile, RSG-Turkiye" description="RSG-Turkiye member profile.">
-  <div class="min-h-screen bg-[#F7F7F6] pt-24 pb-16 px-4">
-    <div class="max-w-2xl mx-auto">
+  <div id="loadingState" class="flex items-center justify-center py-24 bg-white">
+    <div class="w-8 h-8 border-2 border-navy border-t-transparent rounded-full animate-spin"></div>
+  </div>
 
-      <div id="loadingState" class="flex items-center justify-center py-24">
-        <div class="w-8 h-8 border-2 border-navy border-t-transparent rounded-full animate-spin"></div>
-      </div>
+  <div id="notFound" class="hidden text-center py-24 bg-white px-6">
+    <p class="text-gray-500 mb-4">This member profile doesn't exist or is private.</p>
+    <a href="/members/" class="text-sm text-navy hover:underline">← Back to members</a>
+  </div>
 
-      <div id="notFound" class="hidden text-center py-24">
-        <p class="text-gray-500 mb-4">This member profile doesn't exist or is private.</p>
-        <a href="/members/" class="text-sm text-navy hover:underline">← Back to members</a>
-      </div>
+  <div id="profileContent" class="hidden">
 
-      <MemberNotice lang="en" class="mb-5" />
-      <div id="profileContent" class="hidden flex flex-col gap-5">
-
-        <a href="/members/" class="text-sm text-gray-500 hover:text-navy transition-colors no-underline">← All members</a>
-
-        <div class="bg-white rounded-2xl border border-border shadow-sm p-8">
-          <div class="flex items-start gap-6">
-            <div id="avatarWrap" class="shrink-0"></div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h1 id="displayName" class="text-xl font-bold text-navy"></h1>
-                <span id="memberBadge" class="hidden text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 font-medium">Member</span>
-              </div>
-              <p id="usernameEl" class="text-sm text-gray-500 mt-0.5"></p>
-              <p id="institutionEl" class="text-sm text-gray-500 mt-1 hidden"></p>
-              <p id="bioEl" class="text-sm text-gray-600 mt-3 leading-relaxed hidden"></p>
-              <div id="linksRow" class="hidden mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"></div>
-              <p id="slackUpsell" class="hidden mt-3 text-xs text-gray-500">Members message each other on Slack. <a href="/join/" class="text-navy-mid underline hover:text-navy">Join</a></p>
+    <div class="bg-navy py-10">
+      <div class="max-w-5xl mx-auto px-6">
+        <a href="/members/" class="text-sm text-white/60 hover:text-white transition-colors no-underline">← All members</a>
+        <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
+          <div id="avatarWrap" class="shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-3 flex-wrap">
+              <h1 id="displayName" class="text-3xl font-bold text-white break-words"></h1>
+              <span id="memberBadge" class="hidden text-xs px-2 py-0.5 rounded bg-green-50 text-green-700 font-medium">Member</span>
             </div>
-            <div id="rankBadgeWrap" class="shrink-0"></div>
+            <p class="text-white/70 mt-1 break-words"><span id="usernameEl"></span><span id="institutionEl" class="hidden"></span></p>
+            <div id="linksRow" class="hidden mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"></div>
           </div>
         </div>
-
-        <div id="achievementsCard" class="hidden bg-white rounded-2xl border border-border shadow-sm p-6">
-          <h2 class="text-sm font-semibold text-navy mb-3">Pipeline badges</h2>
-          <div id="achievementsList" class="flex flex-wrap gap-4"></div>
-        </div>
-
-        <div id="badgesCard" class="hidden bg-white rounded-2xl border border-border shadow-sm p-6">
-          <h2 class="text-sm font-semibold text-navy mb-3">Status</h2>
-          <div id="badgesList" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <div id="interestsCard" class="hidden bg-white rounded-2xl border border-border shadow-sm p-6">
-          <h2 class="text-sm font-semibold text-navy mb-3">Research interests</h2>
-          <div id="interestsList" class="flex flex-wrap gap-2"></div>
-        </div>
-
       </div>
     </div>
+
+    <section class="bg-white py-10">
+      <div class="max-w-5xl mx-auto px-6">
+        <MemberNotice lang="en" class="mb-8" />
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10">
+
+          <div class="min-w-0">
+            <p id="bioEl" class="text-lg leading-relaxed text-gray-700 hidden break-words"></p>
+            <p id="bioEmpty" class="hidden text-gray-500">No introduction yet.</p>
+
+            <div id="badgesCard" class="hidden border-t border-border pt-6 mt-8">
+              <h2 class="text-sm font-semibold text-navy mb-3">Open to</h2>
+              <div id="badgesList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="interestsCard" class="hidden border-t border-border pt-6 mt-8">
+              <h2 class="text-sm font-semibold text-navy mb-3">Research interests</h2>
+              <div id="interestsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="achievementsCard" class="hidden border-t border-border pt-6 mt-8">
+              <h2 class="text-sm font-semibold text-navy mb-3">Pipeline badges</h2>
+              <div id="achievementsList" class="flex flex-wrap gap-4"></div>
+            </div>
+          </div>
+
+          <aside class="flex flex-col gap-6">
+            <div class="rounded-lg border border-[#C4CEEA] bg-navy-light p-5 flex items-center gap-4">
+              <div id="rankBadgeWrap" class="shrink-0"></div>
+              <div><p class="text-sm font-semibold text-navy">Growth rank</p><p id="rankName" class="text-sm text-gray-500"></p></div>
+            </div>
+            <p id="slackUpsell" class="hidden text-sm text-gray-500 leading-relaxed">Members message each other on Slack. <a href="/join/" class="text-navy-mid underline hover:text-navy">Join</a></p>
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
   </div>
 </BaseLayout>
 
@@ -114,10 +127,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     // Avatar
     const avatarWrap = document.getElementById('avatarWrap')!;
     if (m.avatar_url) {
-      avatarWrap.innerHTML = `<img src="${escapeHtml(safeAvatarUrl(m.avatar_url))}" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;" />`;
+      avatarWrap.innerHTML = `<img src="${escapeHtml(safeAvatarUrl(m.avatar_url))}" alt="" class="w-24 h-24 rounded-full object-cover ring-4 ring-white/20" />`;
     } else {
-      const initial = (m.display_name || '?').charAt(0).toUpperCase();
-      avatarWrap.innerHTML = `<div style="width:80px;height:80px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#0f2045;">${initial}</div>`;
+      const initial = escapeHtml((m.display_name || '?').charAt(0).toUpperCase());
+      avatarWrap.innerHTML = `<div class="w-24 h-24 rounded-full bg-navy-light text-navy text-4xl font-bold flex items-center justify-center ring-4 ring-white/20">${initial}</div>`;
     }
 
     document.getElementById('displayName')!.textContent = m.display_name;
@@ -127,7 +140,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     if (m.institution) {
       const el = document.getElementById('institutionEl')!;
-      el.textContent = m.institution;
+      el.textContent = ' · ' + m.institution;
       el.classList.remove('hidden');
     }
 
@@ -135,6 +148,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const el = document.getElementById('bioEl')!;
       el.textContent = m.bio;
       el.classList.remove('hidden');
+    } else {
+      document.getElementById('bioEmpty')!.classList.remove('hidden');
     }
 
     // Links come from the server already as addresses (linkHref), and the
@@ -145,7 +160,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (links.slack) {
       const a = document.createElement('a');
       a.href = links.slack;
-      a.className = 'inline-flex items-center px-3 py-1.5 rounded-lg bg-navy text-white text-sm font-medium no-underline hover:bg-navy-mid transition-colors';
+      a.className = 'inline-flex items-center px-3 py-1.5 rounded-md bg-white text-navy text-sm font-semibold no-underline hover:bg-navy-light transition-colors';
       a.textContent = "Message on Slack";
       linksRow.appendChild(a);
     }
@@ -155,7 +170,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       a.href = links[kind];
       a.target = '_blank';
       a.rel = 'noopener noreferrer nofollow';
-      a.className = 'text-navy-mid underline hover:text-navy';
+      a.className = 'text-white/80 underline hover:text-white';
       a.textContent = LINK_LABELS[kind];
       linksRow.appendChild(a);
     }
@@ -163,6 +178,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (m.is_member && !data.viewer_is_member) document.getElementById('slackUpsell')!.classList.remove('hidden');
 
     document.getElementById('rankBadgeWrap')!.innerHTML = rankBadgeSvg(m.rank || 'seed', 64);
+    const RANK_NAMES: Record<string, string> = { seed: 'Seed', sprout: 'Sprout', sapling: 'Sapling', legacy_tree: 'Legacy Tree' };
+    document.getElementById('rankName')!.textContent = RANK_NAMES[m.rank || 'seed'] || '';
 
     if (m.achievement_badges && m.achievement_badges.length > 0) {
       const card = document.getElementById('achievementsCard')!;
@@ -183,7 +200,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const list = document.getElementById('badgesList')!;
       m.badges.forEach((b: string) => {
         const span = document.createElement('span');
-        span.className = 'text-xs px-3 py-1.5 rounded-full bg-navy-light text-navy border border-navy/20 font-medium';
+        span.className = 'text-sm px-2.5 py-1 rounded bg-red-tint text-red font-medium';
         span.textContent = BADGE_LABELS[b] || b;
         list.appendChild(span);
       });
@@ -194,7 +211,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const list = document.getElementById('interestsList')!;
       m.interests.forEach((i: string) => {
         const span = document.createElement('span');
-        span.className = 'text-xs px-3 py-1.5 rounded-full bg-[#F7F7F6] text-gray-600 border border-border';
+        span.className = 'text-sm px-3 py-1 rounded-full bg-[#F7F7F6] text-gray-600 border border-border';
         span.textContent = i;
         list.appendChild(span);
       });
