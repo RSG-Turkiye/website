@@ -18,7 +18,7 @@ import { capId, checkId, ID_MAX, slugify } from '../../lib/cms/slug';
 import { resourceId, resourceIdsOf, resourcesOf, sideFrontmatter } from '../../lib/cms/lp-resources';
 import type { CmsGroup } from '../../../functions/_lib/roles';
 
-export type TypeKey = 'events' | 'workshops' | 'webinars' | 'blog' | 'committees' | 'podcast' | 'resources' | 'lp-domains' | 'lp-levels' | 'lp-roadmap' | 'pages' | 'privacy' | 'guide-universities' | 'guide-programmes' | 'guide-terms';
+export type TypeKey = 'events' | 'workshops' | 'webinars' | 'blog' | 'committees' | 'boards' | 'podcast' | 'resources' | 'lp-domains' | 'lp-levels' | 'lp-roadmap' | 'pages' | 'privacy' | 'guide-universities' | 'guide-programmes' | 'guide-terms';
 export type Kind = 'text' | 'textarea' | 'date' | 'select' | 'number' | 'checkbox' | 'bilingual' | 'strings' | 'links' | 'image' | 'markdown'
   | 'objects' | 'bilingualStrings';
 export type Group = 'main' | 'more';
@@ -505,6 +505,24 @@ export const MODELS: Record<TypeKey, TypeModel> = {
     ],
     hidden: {},
   },
+  boards: {
+    key: 'boards', format: 'json', sub: 'gecmis-yonetimler', group: 'topluluk', idField: 'year', label: 'admin.cms.type.boards',
+    lockedOnUpdate: ['year'],
+    fields: [
+      { key: 'year', kind: 'number', label: 'admin.cms.f.boardYear', help: 'admin.cms.h.boardYear', group: 'main', required: true },
+      {
+        // A person can sit on two committees in one year, so rows are not matched by name.
+        key: 'members', kind: 'objects', label: 'admin.cms.f.members', help: 'admin.cms.h.boardMembers', group: 'main', required: true,
+        rowName: 'admin.cms.rows.member', rowLabel: (r) => str(r.name).trim(),
+        fields: [
+          { key: 'name', kind: 'text', label: 'admin.cms.f.personName', group: 'main', required: true },
+          { key: 'role', kind: 'bilingual', label: 'admin.cms.f.role', group: 'main', required: true },
+          { key: 'committee', kind: 'bilingual', label: 'admin.cms.f.boardCommittee', group: 'main', required: true },
+        ],
+      },
+    ],
+    hidden: {},
+  },
   'guide-terms': {
     key: 'guide-terms', format: 'json', sub: 'rehber-terimler', group: 'rehber', idField: 'id', label: 'admin.cms.type.guide-terms',
     lockedOnUpdate: ['id'],
@@ -517,7 +535,7 @@ export const MODELS: Record<TypeKey, TypeModel> = {
   },
 };
 
-export const TYPE_KEYS: readonly TypeKey[] = ['events', 'workshops', 'webinars', 'blog', 'committees', 'podcast', 'resources', 'lp-domains', 'lp-levels', 'lp-roadmap', 'pages', 'privacy', 'guide-universities', 'guide-programmes', 'guide-terms'];
+export const TYPE_KEYS: readonly TypeKey[] = ['events', 'workshops', 'webinars', 'blog', 'committees', 'boards', 'podcast', 'resources', 'lp-domains', 'lp-levels', 'lp-roadmap', 'pages', 'privacy', 'guide-universities', 'guide-programmes', 'guide-terms'];
 
 /** Whether the form holds a value per language for each field (a pair type, or a JSON entry with langSides). */
 export const pairForm = (model: Pick<TypeModel, 'format' | 'langSides'>): boolean => model.format === 'markdown-pair' || model.langSides === true;
@@ -1407,6 +1425,7 @@ export function livePath(typeKey: string, entryId: string, paths: string[], lang
   if (typeKey === 'workshops') return `${prefix}/workshops/`;
   // Every committee is a card on the about page (no anchor there to land on).
   if (typeKey === 'committees') return `${prefix}/about/`;
+  if (typeKey === 'boards') return `${prefix}/about/past-boards/#${entryId}`;
   if (typeKey === 'podcast') return `${prefix}/podcast/`;
   if (typeKey === 'privacy') return `${prefix}/privacy/`;
   // A page's texts are its file (src/content/pages/<page>.json); home is the front page.

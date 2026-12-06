@@ -1,0 +1,115 @@
+{
+  "year": 2019,
+  "members": [
+    {
+      "name": "Tülay Karakulak",
+      "role": {
+        "en": "President",
+        "tr": "Başkan"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Yasin Kaya",
+      "role": {
+        "en": "Secretary",
+        "tr": "Sekreter"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "H. Melike Dönertaş",
+      "role": {
+        "en": "Advisor",
+        "tr": "Danışman"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Nurcan Tunçbağ",
+      "role": {
+        "en": "Faculty Advisor",
+        "tr": "Akademik Danışman"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Beste Turanlı",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Sponsorship Committee",
+        "tr": "Sponsorluk Komitesi"
+      }
+    },
+    {
+      "name": "Cansu Dinçer",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Outreach Committee",
+        "tr": "Topluluk İlişkileri Komitesi"
+      }
+    },
+    {
+      "name": "Deniz Doğan",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Webinar Committee",
+        "tr": "Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Gökçe Senger",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Membership Committee",
+        "tr": "Üyelik Komitesi"
+      }
+    },
+    {
+      "name": "Işın Altınkaya",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Scientific Development Committee",
+        "tr": "Bilimsel Gelişim Komitesi"
+      }
+    },
+    {
+      "name": "Sevilay Güleşen",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Symposium and Workshop Committee",
+        "tr": "Sempozyum ve Atölye Komitesi"
+      }
+    }
+  ]
+}

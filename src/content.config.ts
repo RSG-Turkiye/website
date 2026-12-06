@@ -5,6 +5,7 @@ import { workshopSchema } from "./data/workshops";
 import { eventSchema } from "./data/events";
 import { resourceSchema as linkSchema } from "./data/resources";
 import { committeeSchema } from "./data/committees";
+import { boardSchema } from "./data/boards";
 import { pageTextSchema } from "./data/page-text";
 import { webinarSchema } from "./data/webinars";
 import { blogSchema } from "./data/blog";
@@ -117,9 +118,14 @@ const guideProgrammes = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/guide-programmes" }),
   schema: programmeSchema,
 });
+// boards -- past boards, one JSON file per year (src/data/boards.ts).
+const boards = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/boards" }),
+  schema: boardSchema,
+});
 const guideTerms = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/guide-terms" }),
   schema: relatedTermSchema,
 });
 
-export const collections = { blog, webinars, lpDomains, lpLevels, lpRoadmap, workshops, events, resources, committees, pages, help, guideUniversities, guideProgrammes, guideTerms };
+export const collections = { blog, webinars, lpDomains, lpLevels, lpRoadmap, workshops, events, resources, committees, boards, pages, help, guideUniversities, guideProgrammes, guideTerms };

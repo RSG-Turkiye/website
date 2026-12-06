@@ -1,0 +1,115 @@
+{
+  "year": 2020,
+  "members": [
+    {
+      "name": "Yasin Kaya",
+      "role": {
+        "en": "President",
+        "tr": "Başkan"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Dilek Koptekin",
+      "role": {
+        "en": "Vice President",
+        "tr": "Başkan Yardımcısı"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Kaan Okay",
+      "role": {
+        "en": "Secretary",
+        "tr": "Sekreter"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Nurcan Tunçbağ",
+      "role": {
+        "en": "Faculty Advisor",
+        "tr": "Akademik Danışman"
+      },
+      "committee": {
+        "en": "Chair",
+        "tr": "Yönetim Kurulu"
+      }
+    },
+    {
+      "name": "Cemil Can Saylan",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Membership Committee",
+        "tr": "Üyelik Komitesi"
+      }
+    },
+    {
+      "name": "Batuhan Çakır",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "General Webinars Committee",
+        "tr": "Genel Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Ezgi Altınışık",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Population Genetics Webinars Committee",
+        "tr": "Popülasyon Genetiği Webinar Komitesi"
+      }
+    },
+    {
+      "name": "Handan Çetin",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Website Committee",
+        "tr": "Web Sitesi Komitesi"
+      }
+    },
+    {
+      "name": "Sevilay Güleşen",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Symposium and Workshop Committee",
+        "tr": "Sempozyum ve Atölye Komitesi"
+      }
+    },
+    {
+      "name": "Bengisu Kubaşık",
+      "role": {
+        "en": "Team Member",
+        "tr": "Ekip Üyesi"
+      },
+      "committee": {
+        "en": "Social Media Committee",
+        "tr": "Sosyal Medya Komitesi"
+      }
+    }
+  ]
+}
