@@ -1,4 +1,5 @@
 ---
+import MemberNotice from '../../../components/MemberNotice.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 ---
 
@@ -15,6 +16,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
         <a href="/tr/members/" class="text-sm text-navy hover:underline">← Üyelere dön</a>
       </div>
 
+      <MemberNotice lang="tr" class="mb-5" />
       <div id="profileContent" class="hidden flex flex-col gap-5">
 
         <a href="/tr/members/" class="text-sm text-gray-500 hover:text-navy transition-colors no-underline">← Tüm üyeler</a>
@@ -30,6 +32,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
               <p id="usernameEl" class="text-sm text-gray-500 mt-0.5"></p>
               <p id="institutionEl" class="text-sm text-gray-500 mt-1 hidden"></p>
               <p id="bioEl" class="text-sm text-gray-600 mt-3 leading-relaxed hidden"></p>
+              <div id="linksRow" class="hidden mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"></div>
+              <p id="slackUpsell" class="hidden mt-3 text-xs text-gray-500">Üyeler birbirine Slack'ten yazabilir. <a href="/tr/join/" class="text-navy-mid underline hover:text-navy">Üye ol</a></p>
             </div>
             <div id="rankBadgeWrap" class="shrink-0"></div>
           </div>
@@ -74,6 +78,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     // Require login
     const authRes = await fetch('/api/me');
     const authData: any = await authRes.json();
+    if (authData.user) document.getElementById('memberNotice')?.classList.toggle('hidden', !!authData.user.is_member);
     if (!authData.user) {
       window.location.href = '/tr/login?next=' + encodeURIComponent(window.location.pathname + window.location.search);
       return;
@@ -131,6 +136,31 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       el.textContent = m.bio;
       el.classList.remove('hidden');
     }
+
+    // Links come from the server already as addresses (linkHref), and the
+    // Slack one only when both people are verified members.
+    const links: Record<string, string> = m.links || {};
+    const linksRow = document.getElementById('linksRow')!;
+    const LINK_LABELS: Record<string, string> = { linkedin: 'LinkedIn', orcid: 'ORCID', github: 'GitHub', scholar: 'Google Scholar', website: 'Web sitesi' };
+    if (links.slack) {
+      const a = document.createElement('a');
+      a.href = links.slack;
+      a.className = 'inline-flex items-center px-3 py-1.5 rounded-lg bg-navy text-white text-sm font-medium no-underline hover:bg-navy-mid transition-colors';
+      a.textContent = "Slack'te mesaj gönder";
+      linksRow.appendChild(a);
+    }
+    for (const kind of ['linkedin', 'orcid', 'github', 'scholar', 'website']) {
+      if (!links[kind]) continue;
+      const a = document.createElement('a');
+      a.href = links[kind];
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer nofollow';
+      a.className = 'text-navy-mid underline hover:text-navy';
+      a.textContent = LINK_LABELS[kind];
+      linksRow.appendChild(a);
+    }
+    if (linksRow.children.length) linksRow.classList.remove('hidden');
+    if (m.is_member && !data.viewer_is_member) document.getElementById('slackUpsell')!.classList.remove('hidden');
 
     document.getElementById('rankBadgeWrap')!.innerHTML = rankBadgeSvg(m.rank || 'seed', 64);
 

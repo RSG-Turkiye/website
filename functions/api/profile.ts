@@ -1,6 +1,7 @@
 import type { Env } from '../_lib/auth';
 import { getSessionUser, jsonResponse, generateId, checkCsrf } from '../_lib/auth';
 import { optionalText, avatarUrl, MAX_INSTITUTION, MAX_BIO } from '../_lib/profile';
+import { LINK_KINDS, normalizeLink, type LinkKind } from '../_lib/profile-links';
 
 const VALID_INTERESTS = new Set([
   'Genomics', 'Transcriptomics', 'Single-cell Analysis', 'Spatial Transcriptomics',
@@ -30,6 +31,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     avatar_url?: string | null;
     interests?: string[];
     badges?: string[];
+    links?: Partial<Record<LinkKind, string>>;
   };
 
   try {
@@ -83,6 +85,22 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // Parsed rather than prefix-matched; see avatarUrl.
   const avatar = avatarUrl(body.avatar_url);
 
+  // Links are replaced only when the page sent them: a save from a page
+  // that predates them must not wipe what the member entered. One link that
+  // is not what its label says refuses the whole save, before anything is
+  // written, so the member sees which field to fix.
+  let links: [LinkKind, string][] | null = null;
+  if (body.links && typeof body.links === 'object') {
+    links = [];
+    for (const kind of LINK_KINDS) {
+      const raw = body.links[kind];
+      if (typeof raw !== 'string') continue;
+      const r = normalizeLink(kind, raw);
+      if (!r.ok) return jsonResponse({ error: r.error, field: kind }, 400);
+      if (r.value) links.push([kind, r.value]);
+    }
+  }
+
   const profileRow = existing
     ? env.DB.prepare(
         `UPDATE profiles SET username=?, display_name=?, institution=?, bio=?, avatar_url=?, updated_at=? WHERE user_id=?`
@@ -117,6 +135,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     ...badges.map((badge) =>
       env.DB.prepare('INSERT INTO user_badges (user_id, badge) VALUES (?, ?)').bind(user.id, badge),
     ),
+    ...(links
+      ? [
+          env.DB.prepare('DELETE FROM profile_links WHERE user_id = ?').bind(user.id),
+          ...links.map(([kind, value]) =>
+            env.DB.prepare('INSERT INTO profile_links (user_id, kind, value) VALUES (?, ?, ?)').bind(user.id, kind, value),
+          ),
+        ]
+      : []),
   ]);
 
   return jsonResponse({ ok: true });

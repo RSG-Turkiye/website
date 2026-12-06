@@ -1,4 +1,5 @@
 ---
+import MemberNotice from '../../../components/MemberNotice.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AccountPathsCard from '../../../components/learning-paths/AccountPathsCard.astro';
 ---
@@ -19,6 +20,7 @@ import AccountPathsCard from '../../../components/learning-paths/AccountPathsCar
       </div>
 
       <!-- No profile yet -->
+      <MemberNotice lang="tr" class="mb-6" />
       <div id="noProfile" class="hidden text-center py-24">
         <p class="text-gray-500 mb-4">Henüz profilinizi oluşturmadınız.</p>
         <a href="/tr/account/setup/" class="inline-flex px-6 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold no-underline hover:bg-navy-mid transition-colors">Profil Oluştur</a>
@@ -179,6 +181,8 @@ import AccountPathsCard from '../../../components/learning-paths/AccountPathsCar
         notLoggedIn.classList.remove('hidden');
         return;
       }
+
+      document.getElementById('memberNotice')?.classList.toggle('hidden', !!data.user.is_member);
 
       if (!data.profile) {
         noProfile.classList.remove('hidden');

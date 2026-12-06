@@ -40,6 +40,17 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     console.error('/api/me: activeGrants failed', err);
   }
 
+  // The member's own links, Slack ID included (it is theirs). Guarded like
+  // grants: the header must survive migration 8q not being applied yet.
+  let links: Record<string, string> = {};
+  try {
+    const rows = await env.DB.prepare('SELECT kind, value FROM profile_links WHERE user_id = ?')
+      .bind(user.id).all<{ kind: string; value: string }>();
+    links = Object.fromEntries(rows.results.map((r) => [r.kind, r.value]));
+  } catch (err) {
+    console.error('/api/me: profile_links failed', err);
+  }
+
   const res = jsonResponse({
     user: {
       id: user.id,
@@ -58,6 +69,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     interests: interests.results.map(i => i.interest),
     rank: rank?.rank ?? 'seed',
     achievement_badges: achievementBadges.results.map(b => b.badge_code),
+    links,
   });
   // Sessions from before the marker existed get it here, on their next page.
   if (!hasSignedInMarker(request)) {
