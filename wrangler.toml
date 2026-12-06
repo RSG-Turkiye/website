@@ -29,6 +29,11 @@ bucket_name = "rsg-guide-backups"
 # it (functions/_lib/profile-links.ts); while it is empty the button is
 # simply not shown. Set 2026-12-06 from the workspace address.
 SLACK_TEAM_ID = "TDQ23R401"
+# "Link your Slack account" on the profile form signs in through the Slack
+# app "RSG-Türkiye Website" (api.slack.com/apps, RSG-Turkey workspace;
+# functions/_lib/slack-link.ts). Its client ID is public; the client secret
+# is a Pages secret: npx wrangler pages secret put SLACK_CLIENT_SECRET
+SLACK_CLIENT_ID = "466071854001.12815868343156"
 GOOGLE_CLIENT_ID = "273051123979-t52aq69ueh1mji460qie6ip2j68c3agc.apps.googleusercontent.com"
 PUBLIC_BLOG_IMAGES_URL = "https://rsg-turkiye.iscbsc.org/api/images"
 # The LinkedIn Page the site posts as, by its public vanity name

@@ -35,6 +35,7 @@ const BADGES = [
 
         <!-- Error banner -->
         <div id="errorBanner" class="hidden bg-red-50 border border-red/20 text-red text-sm rounded-lg px-4 py-3"></div>
+        <div id="slackNote" role="status" class="hidden bg-navy-light border border-[#C4CEEA] text-navy text-sm rounded-lg px-4 py-3"></div>
 
         <!-- Avatar -->
         <div>
@@ -131,6 +132,8 @@ const BADGES = [
             </div>
             <div>
               <label class="block text-xs font-semibold text-navy mb-1" for="link_slack">Slack üye kimliği</label>
+              <a id="slackLinkBtn" href="/auth/slack/login?lang=tr" class="inline-flex items-center px-3 py-2 mb-2 rounded-xl bg-navy text-white text-sm font-semibold no-underline hover:bg-navy-mid transition-colors">Slack hesabını bağla</a>
+              <p class="text-xs text-gray-500 mb-1">ya da üye kimliğinizi yapıştırın:</p>
               <input id="link_slack" type="text" maxlength="200" placeholder="U0123ABCDEF" autocomplete="off"
                 class="w-full px-3 py-2 rounded-xl border border-border text-sm text-navy placeholder-gray-300 focus:outline-none focus:border-navy-mid transition-colors" /><p class="text-xs text-gray-500 mt-1">Slack'te: fotoğrafınıza tıklayın → Profil → ⋮ → Üye kimliğini kopyala. U ile başlar.</p>
             </div>
@@ -326,6 +329,14 @@ const BADGES = [
   });
 
   // Pre-fill existing profile data
+  // Back from "link your Slack account" (functions/auth/slack/callback.ts).
+  {
+    const SLACK_NOTES: Record<string, string> = {"linked": "Slack hesabınız bağlandı.", "cancelled": "Slack bağlama iptal edildi; hiçbir şey değişmedi.", "other_workspace": "Bu Slack hesabı RSG-Türkiye çalışma alanında değil.", "unavailable": "Slack bağlama henüz kurulmadı; üye kimliğinizi yapıştırabilirsiniz.", "failed": "Slack bağlama tamamlanmadı. Lütfen tekrar deneyin."};
+    const note = SLACK_NOTES[new URLSearchParams(window.location.search).get('slack') || ''];
+    const el = document.getElementById('slackNote');
+    if (note && el) { el.textContent = note; el.classList.remove('hidden'); }
+  }
+
   (async () => {
     const res = await fetch('/api/me');
     const data = await res.json() as { user: any; profile: any; badges: string[]; interests: string[] };
