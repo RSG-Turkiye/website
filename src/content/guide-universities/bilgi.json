@@ -1,0 +1,9 @@
+{
+  "id": "bilgi",
+  "name": {
+    "en": "Istanbul Bilgi University",
+    "tr": "İstanbul Bilgi Üniversitesi"
+  },
+  "city": "İstanbul",
+  "url": "https://www.bilgi.edu.tr"
+}
